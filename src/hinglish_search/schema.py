@@ -33,7 +33,8 @@ QuerySplit = Literal["dev", "test"]
 # human-parallel: a person wrote it for another purpose (e.g. a translation
 #                 corpus). Independent of our generator, but a proxy task.
 # llm-pilot:      written by an LLM to smoke-test the pipeline. Never publishable.
-Provenance = Literal["human", "human-parallel", "llm-pilot"]
+# external: evaluation data whose authorship we cannot independently certify.
+Provenance = Literal["human", "human-parallel", "llm-pilot", "external"]
 
 QUERY_TAGS: tuple[str, ...] = (
     "roman_hindi",  # Hindi in English letters: "mera paisa kab aayega"

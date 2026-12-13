@@ -216,3 +216,13 @@
   max_seq_length: 8192
   open_weight: true
   baseline: false
+
+# Additional multilingual control for the CPU comparison.
+- name: granite
+  kind: dense
+  model: ibm-granite/granite-embedding-107m-multilingual
+  revision: d6cffd338414d6a1c1f5decfad5fec62eebc90d5
+  query_prompt: ""
+  document_prompt: ""
+  max_seq_length: 512
+  open_weight: true

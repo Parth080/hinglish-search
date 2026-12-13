@@ -36,6 +36,8 @@ The first experiment fine-tuned Google EmbeddingGemma 2 on 7,504 synthetic quest
 
 The first three rows share source data. These tasks measure matching against English commands or support intents. The human FAQ benchmark is still being collected. Accuracy on unseen industries and Hindi documents remains unverified.
 
+See the [CPU comparison and error analysis](docs/experiments/01-baselines.md) for quantized results, confidence intervals and reproduction commands.
+
 ## Project guide
 
 - [Run the pipeline](docs/HOW_TO_RUN.md)
