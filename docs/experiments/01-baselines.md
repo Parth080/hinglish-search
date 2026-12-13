@@ -92,7 +92,7 @@ Use `--proxy-dir PATH` to read existing proxy files outside the checkout. The co
 
 ## Next independent checks
 
-[Hinglish Retrieval Bench](https://huggingface.co/datasets/rahul27474/hinglish-retrieval-bench) uses synthetic graded passages. Use nDCG@10 as the primary metric. An answer on the same topic earns partial credit and also counts as a hit for MRR. [Bharat](https://huggingface.co/datasets/eulogik/bharat-retrieval-benchmark) tests Roman queries against Hindi passages. Its 100 pairs are useful for catching large regressions. Neither dataset could be downloaded in this run.
+[Hinglish Retrieval Bench](https://huggingface.co/datasets/rahul27474/hinglish-retrieval-bench) uses synthetic graded passages. Use nDCG@10 as the primary metric. An answer on the same topic earns partial credit and also counts as a hit for MRR. [Bharat](https://huggingface.co/datasets/eulogik/bharat-retrieval-benchmark) tests Roman queries against Hindi passages. Its 100 pairs are useful for catching large regressions. Both datasets were subsequently evaluated in [Experiment 02](02-public.md).
 
 ```sh
 for task in bharat hinglish hindi english

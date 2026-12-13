@@ -58,3 +58,23 @@ def test_beir_preserves_partial_credit(tmp_path, lang):
 def test_invalid_judgments_are_rejected(gold):
     with pytest.raises(ValueError):
         public.Task({"a": "text"}, {"q": "question"}, gold).validate()
+
+
+def test_repeated_query_text_different_targets():
+    task = public.Task(
+        {"a": "A", "b": "B"},
+        {"1": "same", "2": "same", "3": "other"},
+        {"1": {"a": 2, "b": 1}, "2": {"a": 1, "b": 2}, "3": {"a": 2}},
+    )
+    result = public.summarize(task, {"1": ["a"], "2": ["a"], "3": []})
+    assert result["overall"]["top1"] == pytest.approx(2 / 3)
+    diag = result["diagnostics"]
+    assert diag["distinct_query_texts"] == 2
+    assert diag["grade2_top1"] == pytest.approx(1 / 3)
+    assert diag["grade2_top1_ceiling"] == pytest.approx(2 / 3)
+    # The ideal ranking includes the related document at rank 2 even though
+    # our example retrieved just one result. Average the two rows, then texts.
+    ideal = 3 + 1 / math.log2(3)
+    assert diag["equal_text_ndcg"] == pytest.approx(((3 + 1) / (2 * ideal) + 0) / 2)
+    with pytest.raises(ValueError, match="query IDs"):
+        public.summarize(task, {"1": ["a"]})

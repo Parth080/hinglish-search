@@ -10,6 +10,7 @@ import argparse
 import csv
 import hashlib
 import json
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -99,6 +100,42 @@ def load_task(name, folder):
     return task
 
 
+def summarize(task: Task, ranking: dict[str, list[str]]) -> dict:
+    """Keep official graded metrics separate from stricter diagnostic scores.
+
+    The same string can have several query IDs with different grade-2 targets.
+    Average its row scores before averaging over distinct strings. An identical
+    input always gets one first result, so its best possible exact score equals
+    the largest number of rows that agree on any one grade-2 document.
+    """
+    if ranking.keys() != task.queries.keys():
+        raise ValueError("Rankings must match query IDs exactly")
+    scores = score_run(ranking, task.gold)
+    targets = defaultdict(Counter)
+    ndcg = defaultdict(list)
+    exact = 0
+    hit5 = 0
+    for qid, text in task.queries.items():
+        grades = task.gold[qid]
+        targets[text].update(doc for doc, grade in grades.items() if grade == 2)
+        ndcg[text].append(scores[qid].ndcg)
+        ranked = ranking[qid]
+        exact += int(bool(ranked) and grades.get(ranked[0]) == 2)
+        hit5 += any(grades.get(doc, 0) > 0 for doc in ranked[:5])
+    n = len(scores)
+    return {
+        "overall": mean_scores(scores),
+        "hit_at_5": hit5 / n,
+        "diagnostics": {
+            "distinct_query_texts": len(ndcg),
+            "equal_text_ndcg": float(np.mean([np.mean(values) for values in ndcg.values()])),
+            "grade2_top1": exact / n,
+            "grade2_top1_ceiling": sum(max(counts.values()) for counts in targets.values()) / n,
+        },
+        "per_query": {qid: vars(value) for qid, value in scores.items()},
+    }
+
+
 def evaluate(task, encoder):
     """Score raw passages with the model's saved prompts. Tie-break by ID."""
     task.validate()
@@ -117,13 +154,8 @@ def evaluate(task, encoder):
         order = np.argsort(-(queries @ vectors.T), axis=1, kind="stable")[:, :10]
         for qid, match in zip(batch, order, strict=True):
             ranking[qid] = [ids[i] for i in match]
-    scores = score_run(ranking, task.gold)
-    return {
-        "overall": mean_scores(scores),
-        "hit_at_5": sum(any(task.gold[q].get(d, 0) > 0 for d in r[:5]) for q, r in ranking.items())
-        / len(ranking),
-        "truncated_documents": encoder.count_truncated_documents(docs),
-        "per_query": {qid: vars(value) for qid, value in scores.items()},
+    return summarize(task, ranking) | {
+        "truncated_documents": encoder.count_truncated_documents(docs)
     }
 
 
@@ -181,7 +213,7 @@ def main(argv=None):
         dest = args.output / args.name / version / f"{digest[:16]}.json"
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-        print(model.name, result["overall"], dest, flush=True)
+        print(model.name, result["overall"], result["diagnostics"], dest, flush=True)
 
 
 if __name__ == "__main__":
