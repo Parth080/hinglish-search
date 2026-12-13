@@ -34,7 +34,9 @@ The first experiment fine-tuned Google EmbeddingGemma 2 on 7,504 synthetic quest
 | Spelling variations | 0.772 | 0.826 |
 | Patle support intents | 0.869 | 0.902 |
 
-The first three rows share source data. These tasks measure matching against English commands or support intents. The human FAQ benchmark is still being collected. On two external tasks, v1 tied the base on Hindi passage top-1 accuracy and improved graded retrieval on a mixed-language corpus, with a drop in designated first answers. See the [public benchmark analysis](docs/experiments/02-public.md).
+The first three rows share source data. These tasks measure matching against English commands or support intents. The human FAQ benchmark is still being collected. On two external tasks using INT8, v1 tied the base on Hindi passage top-1 accuracy and improved graded retrieval on a mixed-language corpus, with a drop in designated first answers. See the [public benchmark analysis](docs/experiments/02-public.md).
+
+The [full-precision comparison](docs/experiments/03-attribution.md) also tests 3,000 fictional questions. V1 improved chat shorthand retrieval and confused service names more often.
 
 See the [CPU comparison and error analysis](docs/experiments/01-baselines.md) for quantized results, confidence intervals and reproduction commands.
 
