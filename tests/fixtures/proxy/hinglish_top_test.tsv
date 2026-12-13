@@ -1,0 +1,4 @@
+en_query	cs_query	en_parse	cs_parse	domain
+How is the weather in Pune	Pune me mausam kaisa hai	[IN:GET_WEATHER How is the weather in Pune ]	[IN:GET_WEATHER Pune me mausam kaisa hai ]	weather
+Remind me to call my mother on Sunday evening please	mummy ko call karne ka reminder lagao	[IN:CREATE_REMINDER Remind me ]	[IN:CREATE_REMINDER mummy ko ]	reminder
+Remind me to call my mother on Sunday evening	Sunday ko mummy ko call yaad dilana	[IN:CREATE_REMINDER Remind me ]	[IN:CREATE_REMINDER Sunday ko ]	reminder

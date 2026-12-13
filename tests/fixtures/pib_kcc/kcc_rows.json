@@ -1,0 +1,117 @@
+{
+ "status": "ok",
+ "total": 18,
+ "count": 18,
+ "limit": "1000",
+ "offset": "0",
+ "records": [
+  {
+   "StateName": "UTTAR PRADESH",
+   "QueryType": "Plant Protection",
+   "QueryText": "gehu me peela ratua ka upay",
+   "KccAns": "गेहूं की फसल में पीला रतुआ रोग की रोकथाम के लिए प्रोपिकोनाजोल 1 मिली प्रति लीटर पानी में मिलाकर छिड़काव करें।"
+  },
+  {
+   "StateName": "HARYANA",
+   "QueryType": "Plant Protection",
+   "QueryText": "how to control aphids in mustard",
+   "KccAns": "Spray imidacloprid 17.8 SL at 0.5 ml per litre of water in the evening hours."
+  },
+  {
+   "StateName": "PUNJAB",
+   "QueryType": "Plant Protection",
+   "QueryText": "aphid attack on mustard crop",
+   "KccAns": "Spray imidacloprid 17.8 SL at 0.5 ml per litre of water in the  evening hours."
+  },
+  {
+   "StateName": "BIHAR",
+   "QueryType": "Government Schemes",
+   "QueryText": "Farmer name: Testa Kumari from sample village, mobile 9000000001, asked about crop insurance",
+   "KccAns": "Crop insurance is available through your bank branch before the cut-off date, helpline 1800-000-0000."
+  },
+  {
+   "StateName": "MADHYA PRADESH",
+   "QueryType": "Nutrient Management",
+   "QueryText": "मेरा नाम रीता देवी है धान में खाद कितनी डालें",
+   "KccAns": "श्रीमती रीता देवी धान की फसल में 50 किलोग्राम यूरिया प्रति एकड़ की दर से दो बार में डालें।"
+  },
+  {
+   "StateName": "BIHAR",
+   "QueryType": "Government Schemes",
+   "QueryText": "scheme details",
+   "KccAns": "na"
+  },
+  {
+   "StateName": "BIHAR",
+   "QueryType": "Government Schemes",
+   "QueryText": "sms service",
+   "KccAns": "your registration process successfully completed"
+  },
+  {
+   "StateName": "BIHAR",
+   "QueryType": "Government Schemes",
+   "QueryText": "general query",
+   "KccAns": "all information provided - thanks for calling in kisan call centre"
+  },
+  {
+   "StateName": "BIHAR",
+   "QueryType": "Government Schemes",
+   "QueryText": "general query",
+   "KccAns": "किसान कॉल सेंटर में कॉल करने के लिए आपका बहुत बहुत धन्यवाद किसान भाई"
+  },
+  {
+   "StateName": "ASSAM",
+   "QueryType": "Animal Husbandry",
+   "QueryText": "asking for expert",
+   "KccAns": "told him to call after 10 am as the expert will be available from that time"
+  },
+  {
+   "StateName": "GUJARAT",
+   "QueryType": "Government Schemes",
+   "QueryText": "subsidy on tractor",
+   "KccAns": "for more information please contact your nearest agriculture extension officer"
+  },
+  {
+   "StateName": "BIHAR",
+   "QueryType": "Government Schemes",
+   "QueryText": "unreadable call",
+   "KccAns": "?????? ?????? ???? ?????? ?????? ???? ?????? ?????? ????"
+  },
+  {
+   "StateName": "ODISHA",
+   "QueryType": "Weather",
+   "QueryText": "rain forecast this week",
+   "KccAns": "Light rain is expected in your district over the next three days, so delay spraying."
+  },
+  {
+   "StateName": "ODISHA",
+   "QueryType": "Market Information",
+   "QueryText": "onion rate at mandi",
+   "KccAns": "The modal price of onion at the district mandi today is 1800 rupees per quintal."
+  },
+  {
+   "StateName": "JHARKHAND",
+   "QueryType": "Government Schemes",
+   "QueryText": "PM Kisan status",
+   "KccAns": "किसान आवेदन की स्थिति किसान का नाम : टेस्टा कुमारी पिता का नाम : नमूना राम मोबाइल नंबर : ******0001 राज्य : नमूना"
+  },
+  {
+   "StateName": "TAMILNADU",
+   "QueryType": "Plant Protection",
+   "QueryText": "paddy stem borer",
+   "KccAns": "நெல் பயிரில் தண்டு துளைப்பான் கட்டுப்படுத்த ஒரு லிட்டர் தண்ணீரில் மருந்து கலந்து தெளிக்கவும்."
+  },
+  {
+   "StateName": "MAHARASHTRA",
+   "QueryType": "Plant Protection",
+   "QueryText": "cotton bollworm",
+   "KccAns": "कापूस पिकावरील बोंड अळीच्या नियंत्रणासाठी दहा लिटर पाण्यात औषध मिसळून फवारणी करावी आणि शेत स्वच्छ ठेवावे."
+  },
+  {
+   "StateName": "UTTAR PRADESH",
+   "QueryType": "Plant Protection",
+   "QueryText": "aloo me jhulsa rog",
+   "KccAns": "aloo ki fasal me jhulsa rog ke liye mancozeb 2 gram prati litre pani me ghol kar chidkav kare"
+  }
+ ]
+}

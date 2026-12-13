@@ -1,0 +1,4 @@
+{"record_id": "account.reset_password__canonical__en__001", "intent_id": "account.reset_password", "equivalence_class_id": "account.reset_password", "condition": "en", "role": "canonical", "text": "How can I change my login password?"}
+{"record_id": "account.reset_password__paraphrase__en__001", "intent_id": "account.reset_password", "equivalence_class_id": "account.reset_password", "condition": "en", "role": "paraphrase", "text": "I need a new password."}
+{"record_id": "billing.refund_status__canonical__en__001", "intent_id": "billing.refund_status", "equivalence_class_id": "billing.refund_status", "condition": "en", "role": "canonical", "text": "Where is my refund?"}
+{"record_id": "billing.refund_status__hard_negative__en__001", "intent_id": "billing.refund_status", "equivalence_class_id": "account.reset_password", "condition": "en", "role": "hard_negative", "text": "How can I change my login password?"}

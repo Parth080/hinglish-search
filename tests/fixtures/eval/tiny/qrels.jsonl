@@ -1,0 +1,11 @@
+{"doc_id": "tax-refund-en", "judge": "j1", "query_id": "q1", "relevance": 2}
+{"doc_id": "air-refund-en", "judge": "j1", "query_id": "q1", "relevance": 0}
+{"doc_id": "tax-pan-en", "judge": "j1", "query_id": "q2", "relevance": 2}
+{"doc_id": "bank-card-en", "judge": "j1", "query_id": "q3", "relevance": 2}
+{"doc_id": "bank-fraud-en", "judge": "j1", "query_id": "q4", "relevance": 2}
+{"doc_id": "air-refund-en", "judge": "j1", "query_id": "q5", "relevance": 2}
+{"doc_id": "tax-refund-en", "judge": "j1", "query_id": "q5", "relevance": 0}
+{"doc_id": "griev-status-hi", "judge": "j1", "query_id": "q6", "relevance": 2}
+{"doc_id": "griev-file-hi", "judge": "j1", "query_id": "q6", "relevance": 1}
+{"doc_id": "air-delay-en", "judge": "j1", "query_id": "q7", "relevance": 2}
+{"doc_id": "griev-file-en", "judge": "j1", "query_id": "q8", "relevance": 2}

@@ -1,0 +1,8 @@
+{"author": "w1", "domain": "tax", "provenance": "llm-pilot", "query_id": "q1", "split": "test", "tags": ["roman_hindi", "code_mixed"], "text": "mera income tax refund kab aayega"}
+{"author": "w1", "domain": "tax", "provenance": "llm-pilot", "query_id": "q2", "split": "test", "tags": ["code_mixed"], "text": "pan aadhaar se link kaise kare"}
+{"author": "w2", "domain": "banking", "provenance": "llm-pilot", "query_id": "q3", "split": "test", "tags": ["roman_hindi", "casual"], "text": "debit card kho gaya ab kya karu"}
+{"author": "w2", "domain": "banking", "provenance": "llm-pilot", "query_id": "q4", "split": "test", "tags": ["roman_hindi"], "text": "mere account se bina bataye paise kat gaye"}
+{"author": "w1", "domain": "air_travel", "provenance": "llm-pilot", "query_id": "q5", "split": "test", "tags": ["code_mixed"], "text": "flight cancel ho gayi paise wapas kaise milenge"}
+{"author": "w2", "domain": "grievance", "provenance": "llm-pilot", "query_id": "q6", "split": "test", "tags": ["mixed_script"], "text": "शिकायत ka status kaise dekhe"}
+{"author": "w1", "domain": "air_travel", "provenance": "llm-pilot", "query_id": "q7", "split": "dev", "tags": ["code_mixed"], "text": "flight delay ho gayi to kya milega"}
+{"author": "w2", "domain": "grievance", "provenance": "llm-pilot", "query_id": "q8", "split": "dev", "tags": ["code_mixed"], "text": "public grievance kaise file kare"}

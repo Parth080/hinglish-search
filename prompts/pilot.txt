@@ -1,0 +1,52 @@
+Generate exactly 50 synthetic Hinglish search queries for testing a search system.
+
+These are AI-generated pilot samples, not real user submissions.
+
+For EACH of the 10 situations below, imagine 5 different people with 5 distinct needs within that situation. Vary their circumstances without relying on demographic stereotypes.
+
+For each person, provide:
+1. "situation": the situation number.
+2. "person": one short English sentence describing the fictional person and their specific need.
+3. "query": what they might type into a search box, in Hinglish.
+
+Across the 5 queries for EACH situation, use these styles in order:
+1. A short keyword query of 2–3 words.
+2. A query of 4–7 words, mostly Hindi written in English letters.
+3. A query of 4–7 words, mixing Hindi and everyday English.
+4. A conversational query of 10–14 words describing what happened.
+5. A query of 4–7 words with exactly ONE word in Devanagari; all other words must use Roman letters.
+
+Writing rules:
+- Give each person a distinct need. Do not merely rewrite the same question five ways.
+- Write from the person's problem, using everyday language.
+- Avoid formal Hindi words such as kripya, mahoday, avashyak, prapt, and uplabdh.
+- Vary phrasing and sentence openings.
+- Use chat shortcuts such as nhi, kese, or plz occasionally, rather than in every query.
+- Include a few plausible typing mistakes across the whole collection. Do not put deliberate mistakes everywhere.
+- Usually omit punctuation.
+- Do not add bhai or yaar to every query.
+- Do not include personal names, phone numbers, account numbers, identity numbers, or email addresses.
+- Do not invent facts about policies, eligibility, deadlines, or refund periods.
+- Write questions only; do not answer them.
+- Do not claim these examples were collected from real people.
+
+Situations:
+1. Something went wrong with money you expected back.
+2. A chunk of your pay was held back and you wonder whether you can recover it.
+3. The yearly paperwork about your earnings is approaching and you feel lost.
+4. You cannot get into a government website you used last year.
+5. You paid by phone, it said the payment failed, yet the money seems gone.
+6. Somebody phoned pretending to be an official and asked for your details.
+7. Your travel plans fell apart at the last minute.
+8. Your bags never arrived after a flight, or arrived damaged.
+9. A government office has not replied to your request for weeks.
+10. Your name or birth date differs between two official records.
+
+Output requirements:
+- Return a valid JSON array only.
+- Exactly 50 objects: 5 for each situation.
+- Order objects by situation number, then by the five styles above.
+- Every object must contain exactly these keys:
+  "situation", "person", "query".
+- Use an integer from 1 to 10 for "situation".
+- Do not include Markdown, explanations, comments, or placeholders.

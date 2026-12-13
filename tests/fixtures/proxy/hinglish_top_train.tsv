@@ -1,0 +1,4 @@
+en_query	cs_query	en_parse	cs_parse	domain
+Pause the music please .	gaana rok do	[IN:PAUSE Pause the music please . ]	[IN:PAUSE gaana rok do ]	music
+Pause the music please	gaana rok do yaar	[IN:PAUSE Pause the music please ]	[IN:PAUSE gaana rok do yaar ]	music
+Show my alarms for Monday	mere Monday ke alarms dikhao	[IN:GET_ALARM Show my alarms for Monday ]	[IN:GET_ALARM mere Monday ke alarms dikhao ]	alarm

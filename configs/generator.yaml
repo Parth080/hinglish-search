@@ -1,0 +1,150 @@
+# Training-data generator. docs/DECISIONS.md, "Training data", says why it is local.
+
+model: qwen3.5:9b
+
+# Result of the bake-off of 2026-11-01. It ran for 45 minutes on 20 documents from
+# firm_clean.json, on an M5 Pro with 48 GB, with other jobs running (load about 7.5),
+# so every timing here is a contended one.
+selection:
+  winner: qwen3.5:9b
+  weights: Qwen/Qwen3.5-9B, 9.7B parameters, nvfp4, MLX runner, 7.6 GB
+  ollama_digest: d63f830f28d5
+  licence: Apache-2.0
+  licence_evidence:
+    - "Model card front matter says license: apache-2.0, with license_link to the repo's LICENSE file: https://huggingface.co/Qwen/Qwen3.5-9B"
+    - "The repo's LICENSE file is the full text, opening 'Apache License Version 2.0, January 2004': https://huggingface.co/Qwen/Qwen3.5-9B/blob/main/LICENSE"
+    - "The licence text packaged inside the pulled Ollama model is the same Apache 2.0 text (read with /api/show)."
+    - "The repo is not gated."
+  seconds_per_doc: 4.57  # Ollama generation time, model load excluded, 20 documents
+  wall_seconds_for_20_docs: 92
+  usable_queries_per_doc: 8.65
+  why: >
+    Complete evidence on all 20 documents, all numeric limits met after noise, need-driven
+    and varied queries, and about five times the speed of sarvam-m. Its weakness is some
+    broken Hindi and fragments, which a person should look for in the QA sample.
+  runner_up:
+    model: hf.co/sarvamai/sarvam-m-q8-gguf:Q8_0
+    licence: "Apache-2.0 on its card, in the repo's LICENSE.txt, and on the card of its base Mistral-Small-3.1. Unlike the winner, the pulled Ollama model packages no licence text."
+    seconds_per_doc: 24  # wall clock on 4 documents, including the first model load
+    finding: >
+      The cleanest Hindi grammar, but it stayed closer to the document's words (mean overlap
+      0.37 against 0.32 on the same documents) and varied less. Only 4 English documents ran
+      before the time box closed, so it was never tested on a Hindi document, its main
+      strength. This result does not show Qwen is better on Hindi documents.
+  not_tested:
+    qwen3.8:27b: Pull cancelled at 13%. Licence is Apache-2.0, but at the measured line speed two large pulls could not finish inside the box.
+    sarvam-30b: Six-part GGUF with architecture bailingmoe2. Ollama documents split GGUFs through ollama create, not a plain pull, and only two pulls were allowed.
+
+timeout_seconds: 300
+max_consecutive_failures: 5
+
+# Passed to Ollama unchanged. generate.py adds a stable per-document seed.
+# presence_penalty must stay 0. Some models ship with 1.5, which punishes reusing any
+# word. A query writer has to reuse hai, kya and ka, so the penalty pushed the model
+# to odd words and garbled Hindi, and made queries longer.
+options:
+  temperature: 0.7
+  presence_penalty: 0
+  num_ctx: 4096
+  num_predict: 700
+
+style_noise:
+  seed: 13
+  xlit_swap_rate: 0.3
+  typo_rate: 0.05
+  question_mark_keep_rate: 0.1
+
+  # Reference counts, one family per word. Each spelling is redrawn in proportion to
+  # these numbers, so they are the calibration: there are no hand-set rates.
+  # Source: MEDIQ at commit c8226fc, 10,287 unique Roman queries, the same data as
+  # hinglish_search.proxy.style. A test keeps the two in step for every form it tracks.
+  # Words whose short form is also common English (aur/or, bhi/b) are left out, so
+  # their counts cannot be trusted as spellings. "me" still holds a little English.
+  families:
+    nahi: {nahi: 243, nhi: 504, nahin: 77, nhii: 7}
+    hai: {hai: 3668, h: 1509, he: 89}
+    hain: {hain: 181, hn: 10}
+    hu: {hu: 317, hun: 68, hoon: 11}
+    kab: {kab: 751, kb: 341}
+    kaise: {kaise: 826, kese: 92, kase: 24, kaese: 10, kyse: 7, kaisey: 2}
+    kya: {kya: 1490, kia: 19, kyaa: 9}
+    karna: {karna: 278, krna: 192}
+    karne: {karne: 88, krne: 49}
+    karni: {karni: 53, krni: 39}
+    kare: {kare: 205, kre: 99, karen: 36, karein: 8, karey: 3}
+    kar: {kar: 155, kr: 132}
+    karu: {karu: 38, kru: 35, karun: 19}
+    karo: {karo: 15, kro: 7}
+    raha: {raha: 209, rha: 132}
+    rahe: {rahe: 58, rhe: 43}
+    rahi: {rahi: 40, rhi: 47}
+    sakte: {sakte: 176, skte: 95}
+    sakta: {sakta: 149, skta: 85}
+    sakti: {sakti: 70, skti: 44}
+    tak: {tak: 268, tk: 95}
+    gaya: {gaya: 65, gya: 88}
+    gayi: {gayi: 10, gyi: 22, gai: 12}
+    gaye: {gaye: 8, gye: 22}
+    mujhe: {mujhe: 1054, muje: 47, mjhe: 12, muze: 4}
+    bata: {bata: 81, bta: 58}
+    batao: {batao: 53, btao: 43}
+    bataye: {bataye: 23, btaye: 15, bataiye: 23, btaiye: 8, bataen: 6}
+    pata: {pata: 62, pta: 45}
+    meri: {meri: 62, mri: 44}
+    kal: {kal: 95, kl: 41}
+    yaha: {yaha: 57, yha: 35, yahan: 23}
+    waha: {waha: 34, wha: 17, vahan: 9, vaha: 4, wahan: 2}
+    kaha: {kaha: 121, kha: 60, kahan: 22}
+    aayega: {aayega: 115, ayega: 50, aaega: 11}
+    aayegi: {aayegi: 45, ayegi: 19}
+    jayega: {jayega: 73, jaega: 21, jayga: 8}
+    kaun: {kaun: 124, kon: 160, koun: 16}
+    mein: {mein: 339, me: 2247, mei: 35}
+    liye: {liye: 881, liy: 21, lie: 18, leye: 5}
+    chahiye: {chahiye: 272, chaiye: 44, chahie: 26, chahiy: 3}
+    aap: {aap: 135, ap: 27}
+    aaj: {aaj: 116, aj: 9}
+    baare: {baare: 25, bare: 100}
+    par: {par: 92, pr: 96, pe: 110}
+    hum: {ham: 36, hum: 28, hm: 18}
+    hame: {hame: 28, hme: 20, hume: 8}
+    phir: {phir: 23, fir: 42}
+    please: {please: 133, plz: 25, pls: 13}
+    ke: {ke: 1506, k: 254}
+    kuch: {kuch: 54, kuchh: 19}
+    bahut: {bahut: 29, bhut: 10}
+    thik: {thik: 15, theek: 7}
+    matlab: {matlab: 20, mtlb: 17}
+
+  # These can be produced but are never rewritten, because they can mean something
+  # else: lowercase fir is a police report, kb can be kilobytes, gai is a cow, kha
+  # is "eat", and lie, bare, he and me are English. Letters and two-letter forms
+  # are too easily something else.
+  target_only: [h, k, he, me, pe, pr, ap, aj, kb, kr, tk, kl, hn, hm, bare, gai, kha, kia, lie, fir]
+
+# The shape of real typing, for the same 10,287 MEDIQ queries. It is a style check
+# only: MEDIQ text is never shown to the LLM (see docs/DECISIONS.md).
+reference:
+  source: MEDIQ at commit c8226fc, 10,287 unique Roman queries, CC BY 4.0, AI-labelled
+  queries: 10287
+  median_tokens: 7
+  p10_tokens: 4
+  p90_tokens: 14
+  short_share: 0.084
+  long_share: 0.263
+  question_mark_share: 0.038
+  mixed_script_share: 0.0294  # over Hindi-bearing questions, as in proxy.style
+
+limits:
+  max_formal_share: 0.01
+  max_question_mark_share: 0.1
+  max_mixed_script_share: 0.15
+  min_long_share: 0.15
+  min_short_share: 0.04
+  max_short_share: 0.2
+  min_median_tokens: 5
+  max_median_tokens: 9
+  max_spelling_distance: 0.1
+  max_mean_overlap: 0.5
+  max_copied_phrase_share: 0.05
+  max_opening_share: 0.05
