@@ -2,7 +2,7 @@
 
 14 December 2026 · Source review for the 25,000-pair pilot
 
-**Decision.** Start with a small, intent-balanced sample of support and banking questions. Add aligned Hindi commands and independently written Hinglish queries. Keep a record of the language, authoring method and original source for each pair. The current 800 synthetic examples remain separate. No external rows were imported in this review.
+**Decision.** Start with a small, intent-balanced sample of support and banking questions. Add aligned Hindi commands and independently written Hinglish queries. Keep a record of the language, authoring method and original source for each pair. The current 800 synthetic examples remain separate. The two Bitext files are available locally for review. Their rows have not entered training.
 
 ## What the sources actually provide
 
@@ -44,4 +44,4 @@ From an installed checkout, run the following to fetch the two files sequentiall
 uv run --offline python -m experiments.pilot.sources --download
 ```
 
-The offline option applies to dependency resolution. The explicit download flag allows the profiler to fetch missing CSVs. This command does not run any model. The first attempt failed at DNS resolution. Only fixture-based validation has run, so actual file hashes, label conflicts and usable yield are pending.
+The offline option applies to dependency resolution. The explicit download flag allows the profiler to fetch missing CSVs. This command does not run any model. Both local files passed SHA-256, row-count and field checks. Support had 24,274 distinct normalized questions and banking had 25,090. Neither file had missing request, intent or response fields or conflicting intent labels for an identical normalized request within the file. A local review sample retained 527 English questions across 53 source and intent combinations. The query filter screened 783 candidates against 24,880 protected strings and flagged none. Passage review, language adaptation and final eligibility are pending.
