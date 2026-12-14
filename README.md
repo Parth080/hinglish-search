@@ -44,6 +44,8 @@ See the [multi-domain comparison and v2 evaluation plan](docs/experiments/04-mul
 
 [V2 data preparation](docs/experiments/05-pilot.md) covers the reserved public splits and a small synthetic training sample for testing service and policy mix-ups.
 
+The [training source review](docs/experiments/06-sources.md) covers candidate datasets, reuse terms and the first sampling experiment.
+
 ## Project guide
 
 - [Run the pipeline](docs/HOW_TO_RUN.md)
