@@ -40,6 +40,8 @@ The [full-precision comparison](docs/experiments/03-attribution.md) also tests 3
 
 See the [CPU comparison and error analysis](docs/experiments/01-baselines.md) for quantized results, confidence intervals and reproduction commands.
 
+See the [multi-domain comparison and human collection guide](docs/experiments/04-multidomain.md) for Granite and keyword baselines, domain results and proposed v2 targets.
+
 ## Project guide
 
 - [Run the pipeline](docs/HOW_TO_RUN.md)

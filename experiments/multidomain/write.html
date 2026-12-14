@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'">
+<title>Hinglish Search · Writer sheet</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:24px;max-width:690px;background:#f6f5ef;color:#162e37;font:17px/1.5 system-ui}
+h1{line-height:1.12;letter-spacing:-.04em}small{color:#19675b;font-weight:700}
+section,fieldset{background:white;padding:18px;border:1px solid #ccd9d6;border-radius:16px;margin:16px 0}
+label{display:block;margin:10px 0}input,select,textarea,button{font:inherit;padding:10px;border:1px solid #8da4a0;border-radius:8px}
+input[type=text],select,textarea{display:block;width:100%}input[type=checkbox]{accent-color:#116858}
+button{background:#115e54;color:white;cursor:pointer;margin:4px}button:disabled{opacity:.5}
+li{overflow-wrap:anywhere;margin-bottom:8px}li button{padding:4px 8px;background:#eee;color:#522}
+a{color:#115e54}
+</style>
+<small>HINGLISH SEARCH &nbsp; / &nbsp; OFFLINE WRITER SHEET</small>
+<h1>What would you search for?</h1>
+<p>Think of a real need. Type in Hindi and English using English letters, the way you text. Leave slips in. Skip topics that feel forced. Keep private details, names and numbers out.</p>
+<section>
+<label>Your made-up writer name <input type=text id=writer maxlength=24 placeholder="Use the same pseudonym each time" autocomplete=off></label>
+<label><input id=consent type=checkbox> I agree to publication of my questions and pseudonym under <a target="_blank" rel="noreferrer" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Anyone may reuse them with credit.</label>
+<label><input id=independent type=checkbox> I am writing from my own experience without AI, copying, or seeing the answers.</label>
+</section>
+<fieldset id=fields disabled>
+<label>Topic <select id=domain>
+<option value="finance">Money and banking</option>
+<option value="healthcare">Healthcare services</option>
+<option value="education">Learning and education</option>
+<option value="travel">Travel</option>
+<option value="shopping">Shopping</option>
+<option value="entertainment">Entertainment</option>
+<option value="technology">Technology</option>
+<option value="government">Public services</option>
+<option value="support">Customer support</option>
+<option value="everyday">Everyday life and conversation</option>
+</select></label>
+<label>Your search <textarea id=query maxlength=300 rows=3 spellcheck=false autocorrect=off></textarea></label>
+<label><input type=checkbox name=tag value=code_mixed> Hindi and English mixed</label>
+<label><input type=checkbox name=tag value=roman_hindi> Hindi in English letters</label>
+<label><input type=checkbox name=tag value=casual> Like talking to a friend</label>
+<label><input type=checkbox name=tag value=typo> A slip I left in</label>
+<label><input type=checkbox name=tag value=spelling_variant> My own spelling</label>
+<button id=add>Add question</button>
+</fieldset>
+<div role=status id=status></div>
+<ol id=list></ol>
+<button id=save disabled>Download my questions</button>
+<p>Nothing is sent automatically. Download before closing or refreshing. Review your questions and return the JSON file privately to the organizer.</p>
+<script>
+const el=id=>document.getElementById(id)
+const entries=[]
+const tags=[...document.querySelectorAll('[name=tag]')]
+function render(){
+ const ready=el('consent').checked && el('independent').checked && /^[a-z0-9][a-z0-9_-]{1,23}$/i.test(el('writer').value.trim())
+ el('fields').disabled=!ready
+ el('writer').readOnly=entries.length>0
+ el('save').disabled=!ready || !entries.length
+ el('status').textContent=ready ? entries.length+' added · '+entries.filter(e=>e.domain===el('domain').value).length+' in this topic' : 'Choose 2–24 letters or digits for your pseudonym and review both checkboxes.'
+ el('list').replaceChildren()
+ entries.forEach((entry,i)=>{
+  const li=document.createElement('li'), remove=document.createElement('button')
+  li.textContent=entry.domain+' · '+entry.text+' '
+  remove.textContent='Remove'
+  remove.onclick=()=>{entries.splice(i,1);render()}
+  li.append(remove);el('list').append(li)
+ })
+}
+for(const id of ['writer','independent','consent','domain'])el(id).oninput=render
+el('query').onpaste=e=>e.preventDefault()
+el('add').onclick=()=>{
+ const text=el('query').value.trim()
+ if(!/[a-z]/i.test(text)||/@|(?:\d[ -]?){10}|[a-z]{5}\d{4}[a-z]/i.test(text)||entries.some(q=>q.text.toLowerCase()===text.toLowerCase())){
+  el('status').textContent='Use English letters, leave out private details and avoid repeats.'
+  return
+ }
+ entries.push({domain:el('domain').value,text,tags:tags.filter(t=>t.checked).map(t=>t.value)})
+ el('query').value=''
+ tags.forEach(t=>t.checked=false)
+ render()
+}
+el('save').onclick=()=>{
+ if(el('query').value.trim()){el('status').textContent='Add or clear the last question first.';return}
+ const data={writer:el('writer').value.trim(),consent:el('consent').checked,independent:el('independent').checked,entries}
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}))
+ a.download='hinglish-submission.json'
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+render()
+</script>
+</html>

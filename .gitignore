@@ -54,3 +54,6 @@ htmlcov/
 dist/
 build/
 *.egg-info/
+
+# Offline writer exports, including browser-numbered copies
+hinglish-submission*.json

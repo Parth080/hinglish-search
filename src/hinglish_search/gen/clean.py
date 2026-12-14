@@ -100,6 +100,9 @@ def load_protected_texts(
             f"no query text found for {empty}. The leak filter would pass everything, "
             "so these sets must exist before the training data is cleaned."
         )
+    # Also protect the independent collection without masking a missing primary set.
+    extra = [testset_dir / "multidomain" / name for name in (QUERIES_NAME, NO_ANSWER_NAME)]
+    protected["testset"].extend(_query_texts([path for path in extra if path.exists()]))
     return protected
 
 
