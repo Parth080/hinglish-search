@@ -42,6 +42,8 @@ See the [CPU comparison and error analysis](docs/experiments/01-baselines.md) fo
 
 See the [multi-domain comparison and v2 evaluation plan](docs/experiments/04-multidomain.md) for Granite and keyword baselines, domain results and proposed v2 targets.
 
+[V2 data preparation](docs/experiments/05-pilot.md) covers the reserved public splits and a small synthetic training sample for testing service and policy mix-ups.
+
 ## Project guide
 
 - [Run the pipeline](docs/HOW_TO_RUN.md)
