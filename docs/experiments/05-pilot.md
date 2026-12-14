@@ -13,7 +13,7 @@ The [split manifest](../../experiments/pilot/holdout.json) records normalized co
 
 These are project splits of existing proxy tasks. Both sources have already influenced development. Neither establishes generalization to a fresh industry. Keep the test splits out of model selection. Prior exposure during base pretraining remains unknown.
 
-The [shopping dataset card](https://github.com/tanmay0401/code-mixed-search-benchmark/blob/main/DATASET.md) describes 348 authored queries with labels transferred from Amazon ESCI. Its mappings include approximate matches and many queries are English. Report language slices and a high-confidence mapping subset separately. The [upstream build](https://github.com/tanmay0401/code-mixed-search-benchmark) requires product data. The shopping files were unavailable during this run, so overlap, product relevance and real-file compatibility remain unchecked. Reserve the task before training and repeat the overlap screen with its queries, glosses and passages.
+The [shopping dataset card](https://github.com/tanmay0401/code-mixed-search-benchmark/blob/main/DATASET.md) describes 348 authored queries with labels transferred from Amazon ESCI. Its mappings include approximate matches and many queries are English. Report language slices and a high-confidence mapping subset separately. The [upstream build](https://github.com/tanmay0401/code-mixed-search-benchmark) requires product data. We imported the [query file](https://github.com/tanmay0401/code-mixed-search-benchmark/blob/4ba9ceb646dd1d8302ee77d7fc3efc7ee6bb8bd8/data/benchmark/queries.jsonl) and protected all 348 queries and their English glosses. The file contains 241 English, 66 Roman Hindi, 31 mixed and 10 Hindi queries. All 800 training rows survived both a shopping-only screen and the combined screen. The clone lacks the product corpus and relevance judgments. Passage overlap and retrieval scores remain pending.
 
 ## Why these examples?
 
@@ -24,7 +24,7 @@ V1 sometimes finds the right policy at a different service. A training example c
 
 The [source templates](../../experiments/pilot/intents.psv) cover ten domains with four intents each. Each intent has four fictional services and five wordings. That yields 800 candidate rows against 160 short English documents. The five styles are clean Hinglish, chat, Roman Hindi, English and Hindi. Service names remain in Latin script. The invented policies have no real-world authority.
 
-All 800 rows passed screening against 24,296 distinct evaluation question strings and 13,438 distinct passages in the local run. We checked full and name-stripped anchors with the existing exact, phonetic, token and character filters. We compared document bodies and formatted passages by normalized equality. Character similarity uses blocks of 1,000 protected texts to bound memory, so its weights can differ from a global fit. Semantic overlap can remain.
+All 800 rows passed screening against 24,880 distinct evaluation question strings and 13,438 distinct passages in the local run. We checked full and name-stripped anchors with the existing exact, phonetic, token and character filters. We compared document bodies and formatted passages by normalized equality. Character similarity uses blocks of 1,000 protected texts to bound memory, so its weights can differ from a global fit. Semantic overlap can remain.
 
 ## Did the models struggle?
 

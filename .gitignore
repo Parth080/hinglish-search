@@ -57,3 +57,6 @@ build/
 
 # Offline writer exports, including browser-numbered copies
 hinglish-submission*.json
+
+# Local evaluation dependency, maintained in its own repository
+/code-mixed-search-benchmark/
