@@ -109,9 +109,17 @@ def noise(
 
 
 @app.command()
-def clean(run: str, raw_dir: Path = RAW_DIR, docs: Path = DOCS_PATH) -> None:
+def clean(
+    run: str, raw_dir: Path = RAW_DIR, docs: Path = DOCS_PATH, public_benchmarks: bool = False
+) -> None:
     """Dedupe, remove leaks and write the training set and the QA sample."""
-    typer.echo(describe(clean_run(noised_path(run, raw_dir), docs_path=docs)))
+    typer.echo(
+        describe(
+            clean_run(
+                noised_path(run, raw_dir), docs_path=docs, public_benchmarks=public_benchmarks
+            )
+        )
+    )
 
 
 @app.command()

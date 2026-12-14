@@ -295,3 +295,26 @@ def test_a_small_set_is_never_capped():
     rows = [row(f"e filing sawal {i}") for i in range(5)]
     kept, report = clean_rows(rows, DOCS, PROTECTED, max_opening_share=0.05)
     assert len(kept) == 5 and report.over_opening_cap == 0
+
+
+def test_public_mode_requires_both_benchmarks_and_preserves_optional_questions(tmp_path):
+    testset, proxy = tmp_path / "testset", tmp_path / "proxy"
+
+    def load():
+        return load_protected_texts(testset, proxy, public_benchmarks=True)
+
+    with pytest.raises(ValueError, match="bharat"):
+        load()
+    for name, size in [("bharat", 100), ("hinglish", 5439)]:
+        path = proxy / "external" / name / "revision" / "queries.jsonl"
+        rows = [
+            Query(query_id=str(i), text=f"{name} {i}", provenance="external", split="test")
+            for i in range(size)
+        ]
+        write_jsonl(path, rows[:-1])
+        with pytest.raises(ValueError, match=name):
+            load()
+        write_jsonl(path, rows)
+    assert len(load()["proxy"]) == 5539
+    write_jsonl(testset / "queries.jsonl", [query("old query")])
+    assert load()["testset"] == ["old query"]

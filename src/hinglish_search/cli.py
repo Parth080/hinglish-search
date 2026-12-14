@@ -384,12 +384,12 @@ def gen_run(
 
 
 @gen_app.command("clean")
-def gen_clean(run: RunName = DEFAULT_RUN) -> None:
+def gen_clean(run: RunName = DEFAULT_RUN, public_benchmarks: bool = False) -> None:
     """Dedupe, remove leaks and write the training set and the QA sample."""
     from hinglish_search.gen import __main__ as generator
 
     with _refusing(FileNotFoundError, ValueError):
-        generator.clean(run)
+        generator.clean(run, public_benchmarks=public_benchmarks)
 
 
 @gen_app.command("check", context_settings=FORWARD, add_help_option=False)

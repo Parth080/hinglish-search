@@ -81,7 +81,7 @@ def _query_texts(paths: Sequence[Path]) -> list[str]:
 
 
 def load_protected_texts(
-    testset_dir: Path = TESTSET_DIR, proxy_dir: Path = PROXY_DIR
+    testset_dir: Path = TESTSET_DIR, proxy_dir: Path = PROXY_DIR, *, public_benchmarks: bool = False
 ) -> dict[str, list[str]]:
     """All query text that training must stay away from, by set.
 
@@ -94,13 +94,31 @@ def load_protected_texts(
         "testset": _query_texts([path for path in benchmark if path.exists()]),
         "proxy": _query_texts(sorted(Path(proxy_dir).rglob(QUERIES_NAME))),
     }
-    empty = [name for name, texts in protected.items() if not texts]
+    if public_benchmarks:
+        # Require both full v2 evaluation sets. Synthetic probes cannot replace either.
+        for name, size in (("bharat", 100), ("hinglish", 5439)):
+            folder = Path(proxy_dir) / "external" / name
+            for path in folder.glob("*/queries.jsonl"):
+                rows = read_jsonl(path, Query)
+                if (
+                    len(rows) == size
+                    and len({q.query_id for q in rows}) == size
+                    and all(q.provenance == "external" and q.split == "test" for q in rows)
+                ):
+                    break
+            else:
+                raise ValueError(f"Missing complete public benchmark query registry for {name}")
+    empty = [
+        name
+        for name, texts in protected.items()
+        if not texts and not (public_benchmarks and name == "testset")
+    ]
     if empty:
         raise ValueError(
             f"no query text found for {empty}. The leak filter would pass everything, "
             "so these sets must exist before the training data is cleaned."
         )
-    # Also protect the independent collection without masking a missing primary set.
+    # Continue protecting any existing human questions in both modes.
     extra = [testset_dir / "multidomain" / name for name in (QUERIES_NAME, NO_ANSWER_NAME)]
     protected["testset"].extend(_query_texts([path for path in extra if path.exists()]))
     return protected
@@ -215,9 +233,10 @@ def clean_run(
     qa_path: Path = QA_PATH,
     report_path: Path = REPORT_PATH,
     config_path: Path = CONFIG_PATH,
+    public_benchmarks: bool = False,
 ) -> CleanReport:
     """Clean one run's noised rows and write the training set and the QA sample."""
-    protected = load_protected_texts(testset_dir, proxy_dir)
+    protected = load_protected_texts(testset_dir, proxy_dir, public_benchmarks=public_benchmarks)
     docs = read_jsonl(docs_path, Doc)
     rows = read_jsonl(input_path, TrainQuery)
     max_share = load_config(config_path).limits.max_opening_share
