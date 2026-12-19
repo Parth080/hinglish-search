@@ -22,6 +22,18 @@ def test_flags_multiple_orders_and_missing_covering_action_for_review():
     )
 
 
+def test_flags_lost_quantity_and_comparison():
+    assert "quantity_qualifier_may_be_missing" in check(
+        "A plethora of colleges are within what radius?", "colleges kitne radius mein hain?"
+    )
+    assert "comparative_may_be_missing" in check(
+        "Which roots were more common?", "kaunse roots common the?"
+    )
+    assert "comparative_may_be_missing" not in check(
+        "Which roots were more common?", "kaunse roots zyada common the?"
+    )
+
+
 def test_flags_missing_duration_and_added_how_to():
     assert {"missing_duration", "added_how_to"} <= set(
         check("How long to reopen a case? Woruvi", "Woruvi case kaise aur kab kholein", "Woruvi")

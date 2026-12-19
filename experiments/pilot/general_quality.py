@@ -21,6 +21,14 @@ def check(source, generated, service="", answers=()):
         and not re.search(r"\b(?:climate|jalvayu|jalvayoo)\b", generated_folded)
     ):
         issues.append("climate_may_have_changed_to_weather")
+    if re.search(r"\bplethora\b", source_folded) and not re.search(
+        r"\b(?:plethora|many|numerous|bahut|bohot|bohat|kai|dher)\b", generated_folded
+    ):
+        issues.append("quantity_qualifier_may_be_missing")
+    if re.search(r"\bmore common\b", source_folded) and not re.search(
+        r"\b(?:more|zyada|zyadaatar|adhik|zyaada)\b", generated_folded
+    ):
+        issues.append("comparative_may_be_missing")
     for answer in answers:
         if not isinstance(answer, str):
             continue
