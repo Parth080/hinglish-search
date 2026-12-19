@@ -28,6 +28,12 @@ def test_refuses_locally_held_sources_before_loading_model(tmp_path, monkeypatch
         tiny_romanizer.run([{"source_id": "held", "question_hi": "क्या है?"}], tmp_path / "out.json")
 
 
+def test_refuses_oversized_context_before_loading_model(tmp_path):
+    row = {"source_id": "1", "question_hi": "क्या?", "hint_en": "x" * 12001}
+    with pytest.raises(ValueError, match="total size limit"):
+        tiny_romanizer.run([row], tmp_path / "out.json")
+
+
 def test_flags_name_spelling_changes_without_treating_question_words_as_names():
     assert name_flags(
         "Is it humid in New Orleans, Louisiana?", "new orlians, luisiana mein nami hai?"

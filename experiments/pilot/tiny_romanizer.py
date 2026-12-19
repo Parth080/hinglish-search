@@ -19,6 +19,7 @@ from pathlib import Path
 import httpx
 import psutil
 from experiments.pilot.medical_pilot_run import held_source_ids, memory_free_percent
+from experiments.pilot.medical_pilot_run import ROOT as HOLD_ROOT
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "data/external/candidates/tiny_romanizer"
@@ -217,6 +218,8 @@ def worker(rows):
 
 
 def run(rows, output):
+    if len(json.dumps(rows, ensure_ascii=False)) > 12000:
+        raise ValueError("Pilot input exceeds the total size limit")
     if not 1 <= len(rows) <= 4 or sum(len(row["question_hi"]) for row in rows) > 1000:
         raise ValueError("Pilot accepts at most four questions and 1,000 total characters")
     if sum(len(row.get("question_en", "")) for row in rows) > 2000:
@@ -289,6 +292,14 @@ def run(rows, output):
                 "model": "harishwar017/transliteration_transformer",
                 "model_revision": "e93a82bced3f501af6bc51dca7e0f92fdac0874e",
                 "vocabulary_space_revision": "44873509a17d02604254a0a0650024cda54e93e8",
+                "local_hold_files_found": sum(
+                    (HOLD_ROOT / name).exists()
+                    for name in (
+                        "general-source-hold.jsonl",
+                        "medical-source-hold.jsonl",
+                        "scienceqa-translation-hold.jsonl",
+                    )
+                ),
                 "status": "needs_review",
                 "results": generated,
                 "monitor": readings,
