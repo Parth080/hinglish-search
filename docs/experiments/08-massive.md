@@ -1,0 +1,7 @@
+# 08 · MASSIVE training candidates
+
+Collected the [Amazon MASSIVE 1.1](https://huggingface.co/datasets/AmazonScience/massive) archive (40,251,390 bytes; SHA-256 `4cba5faa11c71437928e17cb1b9b3d8b8e727e7ea363a3a9a8045e19c0491577`) from the publisher's S3 link in its dataset loader. This hash records the downloaded bytes; it is not an independently published checksum. The dataset card lists CC BY 4.0; retain attribution and license information when sharing.
+
+`python -m experiments.pilot.massive` reads the local archive and aligns the English and Hindi **train** records by ID. It verifies the ID sets, intents and scenarios match, then writes 11,514 candidate pairs locally across 18 scenarios, including transport, music, cooking and everyday assistant commands. The source archive also contains development and test records, but they were not included in the output. Existing output is never overwritten.
+
+The pairs are English–Hindi translations, not Hinglish questions paired with answer documents. Localization and slot changes need quality review. An initial exact normalized text comparison against 24,843 locally protected benchmark strings found zero matches in either language. This does not rule out near-duplicates or semantic overlap. All pairs remain pending: review quality and slots, check near-duplicates and passages against the complete benchmark collection, then decide how to use them. No training was performed.

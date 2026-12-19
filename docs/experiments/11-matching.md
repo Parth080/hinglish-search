@@ -1,0 +1,7 @@
+# 11 · Passage matching and overlap screening
+
+Ran `PYTHONPATH=src:. OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 python -m experiments.pilot.match_and_screen` against the code-cleaned collection. The program compares question token sets with available benchmark questions, catching some word reordering and spelling variations at Jaccard 0.8. It flagged zero additional items; this does not exclude paraphrases, unseen benchmark material, or overlapping passages.
+
+For context-based QA, the program takes a bounded excerpt containing an exact source answer string. It found a source answer string in 101,372 examples and failed to locate one in 6,303. A match only proves the string occurs, not that the passage fully answers the question or is safe for training. The remaining data includes translations, unpaired requests and quarantined science records. All rows remain review-required. The output is `data/train/code-clean-v2/review-candidates.jsonl`, outside Git.
+
+Inspected two examples each from SQuAD, Hindi QA, Hindi medical and MedQuAD. Some excerpts start mid-sentence, the medical SFT source includes exam questions, and medical material needs subject review. This eight-item convenience sample cannot establish overall quality. No language model was run. Full near-duplicate/semantic review, passage quality, personal data checks, source/split checks and generation are still needed.
