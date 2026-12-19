@@ -3,6 +3,7 @@ from experiments.pilot.recover_date_candidates import possible_date_sentence, qu
 
 def test_marks_questions_that_depend_on_missing_context():
     assert "possibly_missing_subject" in question_flags("वे किस वर्ष फ़ेलथम चले गए?")
+    assert "possibly_missing_subject" in question_flags("उसके जेट की कीमत कितनी थी?")
     assert "references_a_passage" in question_flags("इस अनुच्छेद के अनुसार स्थापना कब हुई?")
     assert not question_flags("वर्जिन ऑस्ट्रेलिया ने कब परिचालन शुरू किया?")
 

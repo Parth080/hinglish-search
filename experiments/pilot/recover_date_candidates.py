@@ -14,7 +14,9 @@ from experiments.pilot.sentence_passages import SENTENCE_BREAK
 FOLDER = Path(__file__).resolve().parents[2] / "data/train/code-clean-v2"
 DATE_QUESTION = re.compile(r"कब|किस वर्ष|कौन\s*से वर्ष|किस साल|कौन\s*से साल|किस तारीख")
 YEAR = re.compile(r"(?<!\d)(?:1[5-9]\d{2}|20\d{2})(?!\d)")
-PRONOUN_START = re.compile(r"^(?:वे|वह|उन्हें|उन्होंने|उनका|उनकी|उनके|उसे)(?:\s|$)")
+PRONOUN_START = re.compile(
+    r"^(?:वे|वह|उन्हें|उन्होंने|उनका|उनकी|उनके|उसे|उसका|उसकी|उसके|इन्हें|इन्होंने|इनका|इनकी|इनके)(?:\s|$)"
+)
 PASSAGE_REFERENCE = re.compile(r"इस (?:पाठ|अनुच्छेद|पैराग्राफ)|दिए गए (?:पाठ|अंश)")
 
 
