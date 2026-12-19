@@ -15,6 +15,12 @@ def check(source, generated, service="", answers=()):
         issues.append("possible_profanity")
     source_folded = source.casefold()
     generated_folded = generated.casefold()
+    if (
+        re.search(r"\bclimate\b", source_folded)
+        and re.search(r"\b(?:mausam|mosam)\b", generated_folded)
+        and not re.search(r"\b(?:climate|jalvayu|jalvayoo)\b", generated_folded)
+    ):
+        issues.append("climate_may_have_changed_to_weather")
     for answer in answers:
         if not isinstance(answer, str):
             continue

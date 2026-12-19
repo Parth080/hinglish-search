@@ -1,6 +1,15 @@
 from experiments.pilot.general_quality import check
 
 
+def test_flags_climate_translated_as_weather():
+    assert "climate_may_have_changed_to_weather" in check(
+        "What is the climate like in Southeast Asia?", "Southeast Asia ka mausam kaisa hai?"
+    )
+    assert "climate_may_have_changed_to_weather" not in check(
+        "What is the climate like in Southeast Asia?", "Southeast Asia ka climate kaisa hai?"
+    )
+
+
 def test_flags_missing_duration_and_added_how_to():
     assert {"missing_duration", "added_how_to"} <= set(
         check("How long to reopen a case? Woruvi", "Woruvi case kaise aur kab kholein", "Woruvi")
