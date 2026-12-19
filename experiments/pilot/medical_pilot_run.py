@@ -38,6 +38,26 @@ def memory_free_percent():
     return int(match.group(1))
 
 
+def held_source_ids(rows, folder=ROOT):
+    """Find inputs covered by locally recorded source holds, when present."""
+    held_ids, held_medical_pages = set(), set()
+    for filename in ("general-source-hold.jsonl", "medical-source-hold.jsonl"):
+        path = folder / filename
+        if not path.exists():
+            continue
+        with path.open(encoding="utf-8") as src:
+            for line in src:
+                source_id = json.loads(line)["source_id"]
+                held_ids.add(source_id)
+                if filename.startswith("medical-"):
+                    held_medical_pages.add(source_id.split("#", 1)[0])
+    return [
+        row["source_id"]
+        for row in rows
+        if row["source_id"] in held_ids or row["source_id"].split("#", 1)[0] in held_medical_pages
+    ]
+
+
 def generate(rows, queue, model, mode, use_context, literal, preserve_terms=False):
     try:
         specifics = (
@@ -178,10 +198,20 @@ def main():
     parser.add_argument("--context", action="store_true")
     parser.add_argument("--literal", action="store_true")
     parser.add_argument("--preserve-terms", action="store_true")
+    parser.add_argument(
+        "--allow-held-for-test",
+        action="store_true",
+        help="Use held sources only for diagnostic tests",
+    )
     args = parser.parse_args()
     rows = json.loads(args.input.read_text(encoding="utf-8"))
     if not 1 <= len(rows) <= 8:
         raise ValueError("Expected between one and eight examples")
+    held = held_source_ids(rows)
+    if args.mode != "judge" and not args.allow_held_for_test and held:
+        raise ValueError(
+            "Input includes a locally held source; remove it or use a diagnostic override"
+        )
     target = args.output
     if target.exists():
         raise FileExistsError(target)
@@ -194,7 +224,8 @@ def main():
             raise RuntimeError("Another local model is loaded")
     queue = mp.Queue()
     worker = mp.Process(
-        target=generate, args=(rows, queue, args.model, args.mode, args.context, args.literal, args.preserve_terms)
+        target=generate,
+        args=(rows, queue, args.model, args.mode, args.context, args.literal, args.preserve_terms),
     )
     worker.start()
     readings, abort = [], None
@@ -251,6 +282,12 @@ def main():
                 "context_used": args.context,
                 "literal_prompt": args.literal,
                 "preserve_terms_prompt": args.preserve_terms,
+                "locally_held_source_count": len(held),
+                "local_hold_files_found": sum(
+                    (ROOT / name).exists()
+                    for name in ("general-source-hold.jsonl", "medical-source-hold.jsonl")
+                ),
+                "held_source_diagnostic_override": args.allow_held_for_test,
                 "digest": result["digest"],
                 "questions": generated,
                 "input": rows,

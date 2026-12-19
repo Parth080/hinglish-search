@@ -1,0 +1,18 @@
+import json
+
+from experiments.pilot.medical_pilot_run import held_source_ids
+
+
+def test_blocks_held_general_ids_and_related_medical_pages(tmp_path):
+    (tmp_path / "general-source-hold.jsonl").write_text(
+        json.dumps({"source_id": "general-1"}) + "\n"
+    )
+    (tmp_path / "medical-source-hold.jsonl").write_text(
+        json.dumps({"source_id": "page.xml#1"}) + "\n"
+    )
+    rows = [{"source_id": "general-1"}, {"source_id": "page.xml#2"}, {"source_id": "other"}]
+    assert held_source_ids(rows, tmp_path) == ["general-1", "page.xml#2"]
+
+
+def test_missing_local_hold_files_do_not_invent_holds(tmp_path):
+    assert held_source_ids([{"source_id": "other"}], tmp_path) == []
