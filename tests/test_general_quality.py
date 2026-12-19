@@ -10,6 +10,18 @@ def test_flags_climate_translated_as_weather():
     )
 
 
+def test_flags_multiple_orders_and_missing_covering_action_for_review():
+    assert "multiple_orders_require_review" in check(
+        "Who ordered Ali to order a siege?", "Ali ko siege ka order kisne diya?"
+    )
+    assert "covering_action_requires_review" in check(
+        "What covered the coast?", "coast par kya tha?"
+    )
+    assert "covering_action_requires_review" not in check(
+        "What covered the coast?", "coast kya cover karta tha?"
+    )
+
+
 def test_flags_missing_duration_and_added_how_to():
     assert {"missing_duration", "added_how_to"} <= set(
         check("How long to reopen a case? Woruvi", "Woruvi case kaise aur kab kholein", "Woruvi")

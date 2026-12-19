@@ -101,6 +101,12 @@ def check(source, generated, service="", answers=()):
         issues.append("ordinal_mistranslation")
     if re.search(r"\bwho was responsible for getting\b", source, re.IGNORECASE):
         issues.append("causative_requires_review")
+    if len(re.findall(r"\border(?:ed|s|ing)?\b", source, re.IGNORECASE)) >= 2:
+        issues.append("multiple_orders_require_review")
+    if re.search(r"\bcover(?:ed|s|ing)?\b", source, re.IGNORECASE) and not re.search(
+        r"\b(?:cover\w*|dhak\w*|dhakaa|dhaka|covered)\b", generated, re.IGNORECASE
+    ):
+        issues.append("covering_action_requires_review")
     if re.search(r"\b(?:received|recieved)\b", source, re.IGNORECASE) and not re.search(
         r"\b(?:receive|received|mila|mili|mile|prapt)\b", generated, re.IGNORECASE
     ):
