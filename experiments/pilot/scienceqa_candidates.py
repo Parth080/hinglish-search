@@ -97,6 +97,30 @@ OTHER_PHRASES = {
         "पानी का जमकर बर्फ बनना",
         "correct_known_process_phrase",
     ),
+    ("a penny tarnishing", "एक पैसा कलंकित"): (
+        "एक पेनी सिक्के का धूमिल होना",
+        "correct_known_process_phrase",
+    ),
+    ("boiling sugar to make caramel", "कारमेल बनाने के लिए उबलते चीनी"): (
+        "कैरेमल बनाने के लिए चीनी उबालना",
+        "correct_known_process_phrase",
+    ),
+    ("sewing an apron", "एक एप्रन सिलाई"): (
+        "एप्रन सिलना",
+        "correct_known_process_phrase",
+    ),
+    ("melting wax", "पिघलने वाला मोम"): (
+        "मोम का पिघलना",
+        "correct_known_process_phrase",
+    ),
+    ("melting glass", "पिघलने वाला कांच"): (
+        "काँच का पिघलना",
+        "correct_known_process_phrase",
+    ),
+    ("carving a piece of wood", "लकड़ी का एक टुकड़ा नक्काशी करना"): (
+        "लकड़ी के टुकड़े पर नक्काशी करना",
+        "correct_known_process_phrase",
+    ),
 }
 
 
@@ -212,6 +236,10 @@ def blocking_translation_flags(item):
 def main():
     import hashlib
 
+    output_path = FOLDER / "scienceqa-text-candidates.jsonl"
+    held_path = FOLDER / "scienceqa-translation-hold.jsonl"
+    if output_path.exists() or held_path.exists():
+        raise FileExistsError("Candidate or hold output already exists")
     for name, expected in SHA256.items():
         if hashlib.sha256((SOURCE / name).read_bytes()).hexdigest() != expected:
             raise ValueError(f"Unexpected hash for {name}")
@@ -290,10 +318,10 @@ def main():
             held_translations.append({"source_id": pid, "flags": translation_issues})
             continue
         results.append(item)
-    with (FOLDER / "scienceqa-text-candidates.jsonl").open("x", encoding="utf-8") as dst:
+    with output_path.open("x", encoding="utf-8") as dst:
         for row in results:
             dst.write(json.dumps(row, ensure_ascii=False) + "\n")
-    with (FOLDER / "scienceqa-translation-hold.jsonl").open("x", encoding="utf-8") as dst:
+    with held_path.open("x", encoding="utf-8") as dst:
         for row in held_translations:
             dst.write(json.dumps(row, ensure_ascii=False) + "\n")
     counts["candidates"] = len(results)

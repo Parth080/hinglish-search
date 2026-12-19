@@ -102,6 +102,7 @@ def test_corrects_known_process_without_changing_unrelated_text():
     assert cleaned == "एक पाव रोटी सेंकना"
     assert changes == ["correct_known_process_phrase"]
     assert clean_question_hi("selling bread", "रोटी की एक पाव रोटी")[1] == []
+    assert clean_question_hi("a penny tarnishing", "एक पैसा कलंकित")[0] == "एक पेनी सिक्के का धूमिल होना"
 
 
 def test_holds_known_freezing_contradiction():
