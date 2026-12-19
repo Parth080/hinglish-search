@@ -41,6 +41,10 @@ def flags(english, hindi):
         and "मोड़" in hindi
     ):
         found.append("possible_color_change_as_bending")
+    if re.search(r"\bas\b[^\n]*\brode\b", english, re.IGNORECASE) and re.search(
+        r"ऊर्जा[^\n]*(?:सवार|सवारी)", hindi
+    ):
+        found.append("possible_misattached_motion_clause")
     if re.search(
         r"\b(?:based on this information|this passage|this text|complete the statement)\b",
         english,

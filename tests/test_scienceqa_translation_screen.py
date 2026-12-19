@@ -23,3 +23,12 @@ def test_flags_observed_match_and_common_translation_risks():
     assert "possibly_awkward_common_translation" in flags("What is in common?", "क्या आम है?")
     assert "possible_color_change_as_bending" in flags("A banana turning brown", "केला भूरा मोड़ना")
     assert "possible_color_change_as_bending" in flags("A statue turning green", "मूर्ति हरी मोड़")
+
+
+def test_flags_energy_as_rider_word_order():
+    assert "possible_misattached_motion_clause" in flags(
+        "The energy changed as Cara rode down the hill.", "ऊर्जा के रूप में कारा सवार हो गया।"
+    )
+    assert "possible_misattached_motion_clause" not in flags(
+        "The energy changed as Cara rode down the hill.", "कारा के नीचे जाने पर ऊर्जा बदली।"
+    )
