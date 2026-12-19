@@ -1,6 +1,6 @@
 import pytest
 from experiments.pilot import tiny_romanizer
-from experiments.pilot.tiny_romanizer import name_flags, romanize_text
+from experiments.pilot.tiny_romanizer import context_flags, name_flags, romanize_text
 
 
 def test_preserves_non_hindi_text_spacing_numbers_and_punctuation():
@@ -34,3 +34,14 @@ def test_flags_name_spelling_changes_without_treating_question_words_as_names():
     )
     assert not name_flags("Does Wanda like rain?", "wanda ko barish pasand hai?")
     assert not name_flags("Complete the sentence.\nMixing colors is fun.", "rang milana accha hai.")
+
+
+def test_flags_source_context_that_is_not_in_the_romanized_question():
+    row = {"source": "scienceqa_natural_science_train", "hint_en": "some context", "choices_en": ["a", "b"]}
+    assert set(context_flags(row)) == {
+        "source_hint_not_in_romanized_query",
+        "source_choices_not_in_romanized_query",
+    }
+    assert context_flags({"source": "scienceqa_natural_science_train"}) == [
+        "science_context_metadata_missing"
+    ]

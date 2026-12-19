@@ -85,6 +85,20 @@ def name_flags(english, romanized):
     return ["possible_english_name_spelling_change"] if names - output_words else []
 
 
+def context_flags(row):
+    flags = []
+    if row.get("hint_en"):
+        flags.append("source_hint_not_in_romanized_query")
+    if row.get("choices_en"):
+        flags.append("source_choices_not_in_romanized_query")
+    if row.get("source") == "scienceqa_natural_science_train" and not {
+        "hint_en",
+        "choices_en",
+    }.issubset(row):
+        flags.append("science_context_metadata_missing")
+    return flags
+
+
 def worker(rows):
     import math
 
@@ -185,16 +199,17 @@ def worker(rows):
     with torch.inference_mode():
         for row in rows:
             text, flags = romanize_text(row["question_hi"], transliterate)
+            flags.extend(context_flags(row))
             english = row.get("question_en")
             if isinstance(english, str) and english.strip():
-                flags = sorted(set(flags + name_flags(english, text)))
+                flags.extend(name_flags(english, text))
             else:
                 flags.append("english_source_not_supplied")
             results.append(
                 {
                     "source_id": row["source_id"],
                     "romanized": text,
-                    "flags": flags,
+                    "flags": sorted(set(flags)),
                     "training_approved": False,
                 }
             )
