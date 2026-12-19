@@ -1,4 +1,5 @@
 from experiments.pilot.scienceqa_candidates import (
+    blocking_translation_flags,
     candidate,
     clean_question_hi,
     has_exact_protected_context,
@@ -110,3 +111,24 @@ def test_holds_known_freezing_contradiction():
     assert not has_known_inconsistent_solution(
         "Water freezing into ice is a physical change. The water changes from liquid to solid."
     )
+
+
+def test_holds_specific_translation_risks_but_not_context_alone():
+    item = {
+        "question_en": "The energy changed as Cara rode down the hill.",
+        "question_hi": "ऊर्जा के रूप में कारा सवार हो गया।",
+    }
+    assert "possible_misattached_motion_clause" in blocking_translation_flags(item)
+    context_only = {"question_en": "Based on this information, what?", "question_hi": "क्या?"}
+    assert blocking_translation_flags(context_only) == []
+
+
+def test_corrects_passage_and_humidity_only_for_known_wording():
+    english = "Does this passage describe the weather or the climate?\nThe air was muggy and humid today where Bill lives."
+    hindi = "क्या यह मार्ग मौसम या जलवायु का वर्णन करता है?\nहवा आज मग्गी और आर्द्र थी जहां बिल रहता है।"
+    cleaned, changes = clean_question_hi(english, hindi)
+    assert (
+        cleaned
+        == "क्या यह अनुच्छेद मौसम या जलवायु का वर्णन करता है?\nबिल जहाँ रहता है, वहाँ आज हवा उमस भरी और नम थी।"
+    )
+    assert changes == ["correct_passage_question", "correct_humidity_phrase"]

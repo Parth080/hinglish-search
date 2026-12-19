@@ -12,6 +12,7 @@ from pathlib import Path
 
 from experiments.pilot.clean_collection import PLACEHOLDER, PRIVATE
 from experiments.pilot.match_and_screen import index_questions, similar
+from experiments.pilot.scienceqa_translation_screen import flags as translation_flags
 from experiments.pilot.scienceqa_verify import SHA256, SOURCE, matches_official
 
 from hinglish_search.gen.clean import load_protected_texts
@@ -45,6 +46,13 @@ COLOR_PHRASES = {
     ): "तांबे की एक मूर्ति का हरा होना एक () है।",
 }
 OTHER_PHRASES = {
+    (
+        "The air was muggy and humid today where Bill lives.",
+        "हवा आज मग्गी और आर्द्र थी जहां बिल रहता है।",
+    ): (
+        "बिल जहाँ रहता है, वहाँ आज हवा उमस भरी और नम थी।",
+        "correct_humidity_phrase",
+    ),
     ("Lola has two arms and two legs.", "लोला के दो हथियार और दो पैर हैं।"): (
         "लोला के दो हाथ और दो पैर हैं।",
         "correct_body_part_phrase",
@@ -99,6 +107,15 @@ def clean_question_hi(english, hindi):
     if english.startswith(english_prefix) and hindi.startswith(hindi_prefix):
         hindi = hindi.replace(hindi_prefix, "इन दोनों परिवर्तनों में क्या समानता है?", 1)
         changes.append("clarify_commonality_question")
+    if english.startswith(
+        "Does this passage describe the weather or the climate?"
+    ) and hindi.startswith("क्या यह मार्ग मौसम या जलवायु का वर्णन करता है?"):
+        hindi = hindi.replace(
+            "क्या यह मार्ग मौसम या जलवायु का वर्णन करता है?",
+            "क्या यह अनुच्छेद मौसम या जलवायु का वर्णन करता है?",
+            1,
+        )
+        changes.append("correct_passage_question")
     english_lines, hindi_lines = english.split("\n"), hindi.split("\n")
     if len(english_lines) == len(hindi_lines):
         for index, (english_line, hindi_line) in enumerate(
@@ -183,6 +200,15 @@ def has_known_inconsistent_solution(solution):
     return "water freezing into ice" in text and "water changes from solid to liquid" in text
 
 
+def blocking_translation_flags(item):
+    review_only = {"may_require_question_context"}
+    return [
+        flag
+        for flag in translation_flags(item["question_en"], item["question_hi"])
+        if flag not in review_only
+    ]
+
+
 def main():
     import hashlib
 
@@ -233,7 +259,7 @@ def main():
             row = json.loads(line)
             if row["source"] == "scienceqa_quarantine":
                 allowed.add(row["source_id"])
-    results, counts = [], Counter()
+    results, held_translations, counts = [], [], Counter()
     for row_index, (row, pid) in enumerate(zip(rows, splits["train"], strict=True)):
         problem = problems[pid]
         if not matches_official(row, problem, row_index):
@@ -258,9 +284,17 @@ def main():
             counts["protected_overlap"] += 1
             continue
         item.update(source_id=pid, translated_row_id=row["question_id"])
+        translation_issues = blocking_translation_flags(item)
+        if translation_issues:
+            counts["translation_held"] += 1
+            held_translations.append({"source_id": pid, "flags": translation_issues})
+            continue
         results.append(item)
     with (FOLDER / "scienceqa-text-candidates.jsonl").open("x", encoding="utf-8") as dst:
         for row in results:
+            dst.write(json.dumps(row, ensure_ascii=False) + "\n")
+    with (FOLDER / "scienceqa-translation-hold.jsonl").open("x", encoding="utf-8") as dst:
+        for row in held_translations:
             dst.write(json.dumps(row, ensure_ascii=False) + "\n")
     counts["candidates"] = len(results)
     print(json.dumps(counts))
