@@ -1,4 +1,9 @@
-from experiments.pilot.scienceqa_candidates import candidate, clean_question_hi, has_holdout_overlap
+from experiments.pilot.scienceqa_candidates import (
+    candidate,
+    clean_question_hi,
+    has_exact_protected_context,
+    has_holdout_overlap,
+)
 
 from hinglish_search.text import normalize
 
@@ -48,6 +53,9 @@ def test_checks_science_holdout_hints_and_explanations():
     assert has_holdout_overlap(item, {normalize("shared hint")})
     assert has_holdout_overlap(item, {normalize("unique explanation")})
     assert not has_holdout_overlap(item, {normalize("different text")})
+    assert has_exact_protected_context(item, {normalize("shared hint")})
+    assert has_exact_protected_context(item, {normalize("unique explanation")})
+    assert not has_exact_protected_context(item, {normalize("different text")})
 
 
 def test_clarifies_only_the_known_commonality_question():

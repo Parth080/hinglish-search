@@ -130,6 +130,12 @@ def has_holdout_overlap(item, heldout_texts):
     )
 
 
+def has_exact_protected_context(item, protected_texts):
+    return any(
+        item[key] and normalize(item[key]) in protected_texts for key in ("hint_en", "passage_en")
+    )
+
+
 def main():
     import hashlib
 
@@ -193,15 +199,12 @@ def main():
         if has_holdout_overlap(item, holdout_texts):
             counts["official_holdout_overlap"] += 1
             continue
-        if (
-            any(
-                normalize(item[key]) in exact
-                or "".join(phonetic_tokens(item[key])) in sounds
-                or similar(item[key], sets, index)
-                for key in ("question_en", "question_hi", "question_hi_source")
-            )
-            or normalize(item["passage_en"]) in protected_exact
-        ):
+        if any(
+            normalize(item[key]) in exact
+            or "".join(phonetic_tokens(item[key])) in sounds
+            or similar(item[key], sets, index)
+            for key in ("question_en", "question_hi", "question_hi_source")
+        ) or has_exact_protected_context(item, protected_exact):
             counts["protected_overlap"] += 1
             continue
         item.update(source_id=pid, translated_row_id=row["question_id"])
