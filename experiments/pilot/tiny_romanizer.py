@@ -28,7 +28,7 @@ HASHES = {
     "tgt_stoi.json": "4b82b1820fe1a4d0a1316fc64279e5601c450fa38e23b2d9acb5950e1873b037",
 }
 DEVANAGARI_WORD = re.compile(r"[\u0900-\u0963\u0970-\u097f\u200c\u200d]+")
-WORD_OVERRIDES = {"पैर": "pair"}
+WORD_OVERRIDES = {"पैर": "pair", "नहीं": "nahin"}
 CAPITALIZED = re.compile(r"\b[A-Z][a-z]{2,}\b")
 NON_NAMES = {
     "what",

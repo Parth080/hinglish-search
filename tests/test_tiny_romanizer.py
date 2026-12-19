@@ -16,6 +16,12 @@ def test_never_silently_drops_unknown_words_and_flags_observed_ambiguity():
     assert set(flags) == {"applied_known_word_override", "unconverted_word"}
 
 
+def test_preserves_explicit_negation_even_if_model_returns_another_word():
+    result, flags = romanize_text("नहीं", lambda word: "haan")
+    assert result == "nahin"
+    assert flags == ["applied_known_word_override"]
+
+
 def test_refuses_locally_held_sources_before_loading_model(tmp_path, monkeypatch):
     monkeypatch.setattr(tiny_romanizer, "held_source_ids", lambda rows: [rows[0]["source_id"]])
     with pytest.raises(ValueError, match="held source"):
