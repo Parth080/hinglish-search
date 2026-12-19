@@ -141,6 +141,10 @@ def candidate(row, problem, heldout_stems):
     cleaned_question, transformations = clean_question_hi(row["question_en"], row["question_hi"])
     return {
         "source": "scienceqa_natural_science_train",
+        "subject": problem.get("subject", ""),
+        "topic": problem.get("topic", ""),
+        "category": problem.get("category", ""),
+        "grade": problem.get("grade", ""),
         "question_en": row["question_en"],
         "question_hi": cleaned_question,
         "question_hi_source": row["question_hi"],

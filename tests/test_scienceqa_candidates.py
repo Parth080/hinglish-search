@@ -14,13 +14,18 @@ def test_text_science_candidate_requires_train_no_image_and_answer_in_solution()
         "split": "train",
         "image": None,
         "subject": "natural science",
+        "topic": "biology",
+        "category": "plants",
+        "grade": "grade5",
         "question": row["question_en"],
         "choices": ["sunlight", "stone"],
         "answer": 0,
         "solution": "Plants use sunlight for energy.",
         "hint": "",
     }
-    assert candidate(row, problem, set())["training_approved"] is False
+    result = candidate(row, problem, set())
+    assert result["training_approved"] is False
+    assert (result["topic"], result["category"], result["grade"]) == ("biology", "plants", "grade5")
     assert candidate(row, {**problem, "image": "image.png"}, set()) is None
     assert candidate(row, {**problem, "split": "test"}, set()) is None
     assert candidate(row, problem, {normalize(row["question_en"])}) is None
