@@ -55,13 +55,18 @@ def check(source, generated, service="", answers=()):
             "jab",
             "is",
             "har",
+            "pehla",
             "pehli",
+            "pehle",
             "ab",
             "zyadatar",
             "kuch",
         }
     }
-    if added_caps - source_tokens:
+    if any(
+        any(part not in source_tokens for part in re.findall(r"[a-z]+", token))
+        for token in added_caps
+    ):
         issues.append("possible_added_name")
     hindi_terms = (
         ("नहीं", r"\b(?:nahi|nahin|nhi|no|not)\b", "missing_negation"),

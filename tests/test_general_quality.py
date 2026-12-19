@@ -34,6 +34,16 @@ def test_flags_lost_quantity_and_comparison():
     )
 
 
+def test_added_name_check_handles_hyphens_and_hindi_ordinals():
+    assert "possible_added_name" not in check(
+        "What is another name for the double-axe?", "Double-axe ka doosra naam kya hai?"
+    )
+    assert "possible_added_name" not in check(
+        "When did the first generator start?", "Pehla generator kab start hua?"
+    )
+    assert "possible_added_name" in check("When did it start?", "Kashmir mein kab shuru hua?")
+
+
 def test_flags_missing_duration_and_added_how_to():
     assert {"missing_duration", "added_how_to"} <= set(
         check("How long to reopen a case? Woruvi", "Woruvi case kaise aur kab kholein", "Woruvi")
