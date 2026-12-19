@@ -31,6 +31,8 @@ def test_text_science_candidate_requires_train_no_image_and_answer_in_solution()
     assert candidate(row, {**problem, "split": "test"}, set()) is None
     assert candidate(row, problem, {normalize(row["question_en"])}) is None
     assert candidate(row, {**problem, "solution": "Plants use some energy."}, set()) is None
+    visual_row = {**row, "question_en": "Which picture shows the plant?"}
+    assert candidate(visual_row, {**problem, "question": visual_row["question_en"]}, set()) is None
 
 
 def test_rejects_private_or_placeholder_text():

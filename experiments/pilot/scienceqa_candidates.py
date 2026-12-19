@@ -19,6 +19,10 @@ from hinglish_search.text import normalize, phonetic_tokens
 
 ROOT = Path(__file__).resolve().parents[2]
 FOLDER = ROOT / "data/train/code-clean-v2"
+VISUAL_REFERENCE = re.compile(
+    r"\b(?:images?|pictures?|diagrams?|photos?|photographs?|illustrations?|graphs?|charts?|maps?|shown|pictured)\b|\b(?:the|this|following)\s+figure\b",
+    re.IGNORECASE,
+)
 COLOR_PHRASES = {
     ("a copper statue turning green", "एक तांबे की मूर्ति हरी मोड़"): "तांबे की एक मूर्ति का हरा होना",
     (
@@ -127,6 +131,8 @@ def candidate(row, problem, heldout_stems):
     answer = choices[index]
     solution = problem.get("solution") or ""
     hint = problem.get("hint") or ""
+    if VISUAL_REFERENCE.search(row["question_en"] + " " + hint):
+        return None
     if not isinstance(answer, str) or not isinstance(solution, str):
         return None
     if normalize(answer) in {"yes", "no", "true", "false"} or len(normalize(answer)) < 3:
