@@ -12,10 +12,15 @@ TIME_SENSITIVE = re.compile(
     r"due to become|scheduled to|will be|will become)\b",
     re.IGNORECASE,
 )
+HINDI_TIME_SENSITIVE = re.compile(
+    r"वर्तमान में|वर्तमान समय|फिलहाल|अभी|आजकल|इन दिनों|निर्माणाधीन|"
+    r"बनाया जा रहा|बनाई जा रही|अगले साल|अगले वर्ष|(?:19|20)\d{2}\s*तक"
+)
 
 
 def needs_review(question, passage):
-    return bool(TIME_SENSITIVE.search(f"{question} {passage}"))
+    text = f"{question} {passage}"
+    return bool(TIME_SENSITIVE.search(text) or HINDI_TIME_SENSITIVE.search(text))
 
 
 def main():
