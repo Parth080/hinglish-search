@@ -1,4 +1,10 @@
-from experiments.pilot.recover_date_candidates import possible_date_sentence
+from experiments.pilot.recover_date_candidates import possible_date_sentence, question_flags
+
+
+def test_marks_questions_that_depend_on_missing_context():
+    assert "possibly_missing_subject" in question_flags("वे किस वर्ष फ़ेलथम चले गए?")
+    assert "references_a_passage" in question_flags("इस अनुच्छेद के अनुसार स्थापना कब हुई?")
+    assert not question_flags("वर्जिन ऑस्ट्रेलिया ने कब परिचालन शुरू किया?")
 
 
 def test_finds_one_sentence_with_matching_year_in_either_digit_script():
