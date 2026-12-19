@@ -86,3 +86,10 @@ def test_corrects_matchstick_and_body_parts_only_for_exact_pairs():
     assert cleaned == "करेन के दो हाथ और दो पैर हैं।"
     assert changes == ["correct_body_part_phrase"]
     assert clean_question_hi("Karen carries weapons.", "करेन के दो हथियार और दो पैर हैं।")[1] == []
+
+
+def test_corrects_known_process_without_changing_unrelated_text():
+    cleaned, changes = clean_question_hi("baking a loaf of bread", "रोटी की एक पाव रोटी")
+    assert cleaned == "एक पाव रोटी सेंकना"
+    assert changes == ["correct_known_process_phrase"]
+    assert clean_question_hi("selling bread", "रोटी की एक पाव रोटी")[1] == []

@@ -53,6 +53,38 @@ OTHER_PHRASES = {
         "माचिस जलाना एक () है।",
         "correct_matchstick_phrase",
     ),
+    ("a puddle freezing into ice on a cold night", "एक ठंडी रात में बर्फ में एक पोखर ठंड"): (
+        "ठंडी रात में पानी के एक गड्ढे का जमकर बर्फ बनना",
+        "correct_known_process_phrase",
+    ),
+    ("baking a loaf of bread", "रोटी की एक पाव रोटी"): (
+        "एक पाव रोटी सेंकना",
+        "correct_known_process_phrase",
+    ),
+    ("cooking a pancake", "एक पैनकेक खाना बनाना"): (
+        "पैनकेक पकाना",
+        "correct_known_process_phrase",
+    ),
+    ("dry ice sublimating and becoming a gas", "सूखी बर्फ का उदात्त और गैस बन जाता है"): (
+        "सूखी बर्फ का सीधे गैस में बदलना",
+        "correct_known_process_phrase",
+    ),
+    ("compost rotting", "कम्पोस्ट रोटिंग"): (
+        "कम्पोस्ट का सड़ना",
+        "correct_known_process_phrase",
+    ),
+    ("chicken cooking in an oven", "एक ओवन में चिकन खाना बनाना"): (
+        "ओवन में चिकन का पकना",
+        "correct_known_process_phrase",
+    ),
+    ("acid rain weathering a marble statue", "एसिड वर्षा एक संगमरमर की मूर्ति"): (
+        "अम्लीय वर्षा से संगमरमर की मूर्ति का घिसना",
+        "correct_known_process_phrase",
+    ),
+    ("water freezing into ice", "बर्फ में पानी जमना"): (
+        "पानी का जमकर बर्फ बनना",
+        "correct_known_process_phrase",
+    ),
 }
 
 
