@@ -17,3 +17,12 @@ def test_flags_numeric_and_contact_information():
 
 def test_returns_no_flags_for_basic_description():
     assert flags("What is it?", "It is a condition.") == []
+
+
+def test_flags_hindi_treatment_urgent_and_numeric_claims():
+    result = flags("दवा क्या है?", "गर्भवती मरीज को तुरंत २० मिलीग्राम दवा दी गई।")
+    assert {
+        "treatment_or_medication",
+        "urgent_or_vulnerable_context",
+        "numeric_medical_claim",
+    }.issubset(result)
