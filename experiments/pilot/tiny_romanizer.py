@@ -28,6 +28,30 @@ HASHES = {
     "tgt_stoi.json": "4b82b1820fe1a4d0a1316fc64279e5601c450fa38e23b2d9acb5950e1873b037",
 }
 DEVANAGARI_WORD = re.compile(r"[\u0900-\u0963\u0970-\u097f\u200c\u200d]+")
+WORD_OVERRIDES = {"पैर": "pair"}
+CAPITALIZED = re.compile(r"\b[A-Z][a-z]{2,}\b")
+NON_NAMES = {
+    "what",
+    "which",
+    "when",
+    "where",
+    "who",
+    "why",
+    "how",
+    "based",
+    "the",
+    "assume",
+    "complete",
+    "mixing",
+    "does",
+    "this",
+    "these",
+    "those",
+    "read",
+    "after",
+    "before",
+    "given",
+}
 
 
 def romanize_text(text, transliterate):
@@ -36,18 +60,29 @@ def romanize_text(text, transliterate):
 
     def replace(match):
         original = match.group()
-        converted = transliterate(original)
+        converted = WORD_OVERRIDES.get(original)
+        if converted:
+            flags.append("applied_known_word_override")
+        else:
+            converted = transliterate(original)
         if not converted:
             flags.append("unconverted_word")
             return original
-        if original == "पैर" and converted.casefold() == "par":
-            flags.append("ambiguous_feet_spelling")
         return converted
 
     text = unicodedata.normalize("NFKC", text)
     text = re.sub(r"[\u0966-\u096f]", lambda m: str(unicodedata.digit(m.group())), text)
     text = DEVANAGARI_WORD.sub(replace, text).replace("।", ".").replace("॥", "..")
     return text, sorted(set(flags))
+
+
+def name_flags(english, romanized):
+    """Flag possible name spelling changes; capitalized non-names can be false positives."""
+    names = {
+        word.casefold() for word in CAPITALIZED.findall(english) if word.casefold() not in NON_NAMES
+    }
+    output_words = set(re.findall(r"[a-z]+", romanized.casefold()))
+    return ["possible_english_name_spelling_change"] if names - output_words else []
 
 
 def worker(rows):
@@ -150,6 +185,11 @@ def worker(rows):
     with torch.inference_mode():
         for row in rows:
             text, flags = romanize_text(row["question_hi"], transliterate)
+            english = row.get("question_en")
+            if isinstance(english, str) and english.strip():
+                flags = sorted(set(flags + name_flags(english, text)))
+            else:
+                flags.append("english_source_not_supplied")
             results.append(
                 {
                     "source_id": row["source_id"],
@@ -164,6 +204,8 @@ def worker(rows):
 def run(rows, output):
     if not 1 <= len(rows) <= 4 or sum(len(row["question_hi"]) for row in rows) > 1000:
         raise ValueError("Pilot accepts at most four questions and 1,000 total characters")
+    if sum(len(row.get("question_en", "")) for row in rows) > 2000:
+        raise ValueError("English source questions exceed the pilot size limit")
     if len({row["source_id"] for row in rows}) != len(rows):
         raise ValueError("Pilot source IDs must be distinct")
     if output.exists():
