@@ -41,7 +41,11 @@ def memory_free_percent():
 def held_source_ids(rows, folder=ROOT):
     """Find inputs covered by locally recorded source holds, when present."""
     held_ids, held_medical_pages = set(), set()
-    for filename in ("general-source-hold.jsonl", "medical-source-hold.jsonl"):
+    for filename in (
+        "general-source-hold.jsonl",
+        "medical-source-hold.jsonl",
+        "scienceqa-translation-hold.jsonl",
+    ):
         path = folder / filename
         if not path.exists():
             continue
@@ -285,7 +289,11 @@ def main():
                 "locally_held_source_count": len(held),
                 "local_hold_files_found": sum(
                     (ROOT / name).exists()
-                    for name in ("general-source-hold.jsonl", "medical-source-hold.jsonl")
+                    for name in (
+                        "general-source-hold.jsonl",
+                        "medical-source-hold.jsonl",
+                        "scienceqa-translation-hold.jsonl",
+                    )
                 ),
                 "held_source_diagnostic_override": args.allow_held_for_test,
                 "digest": result["digest"],

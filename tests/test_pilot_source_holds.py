@@ -10,8 +10,16 @@ def test_blocks_held_general_ids_and_related_medical_pages(tmp_path):
     (tmp_path / "medical-source-hold.jsonl").write_text(
         json.dumps({"source_id": "page.xml#1"}) + "\n"
     )
-    rows = [{"source_id": "general-1"}, {"source_id": "page.xml#2"}, {"source_id": "other"}]
-    assert held_source_ids(rows, tmp_path) == ["general-1", "page.xml#2"]
+    (tmp_path / "scienceqa-translation-hold.jsonl").write_text(
+        json.dumps({"source_id": "sci-1"}) + "\n"
+    )
+    rows = [
+        {"source_id": "general-1"},
+        {"source_id": "page.xml#2"},
+        {"source_id": "sci-1"},
+        {"source_id": "other"},
+    ]
+    assert held_source_ids(rows, tmp_path) == ["general-1", "page.xml#2", "sci-1"]
 
 
 def test_missing_local_hold_files_do_not_invent_holds(tmp_path):
