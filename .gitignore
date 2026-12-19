@@ -60,3 +60,7 @@ hinglish-submission*.json
 
 # Local evaluation dependency, maintained in its own repository
 /code-mixed-search-benchmark/
+
+# Local-only working notes
+/docs/experiments/0[6-9]-*.md
+/docs/experiments/1[0-6]-*.md
