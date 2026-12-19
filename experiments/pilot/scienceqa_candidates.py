@@ -172,6 +172,11 @@ def has_exact_protected_context(item, protected_texts):
     )
 
 
+def has_known_inconsistent_solution(solution):
+    text = normalize(solution)
+    return "water freezing into ice" in text and "water changes from solid to liquid" in text
+
+
 def main():
     import hashlib
 
@@ -234,6 +239,9 @@ def main():
             continue
         if has_holdout_overlap(item, holdout_texts):
             counts["official_holdout_overlap"] += 1
+            continue
+        if has_known_inconsistent_solution(item["passage_en"]):
+            counts["inconsistent_source"] += 1
             continue
         if any(
             normalize(item[key]) in exact

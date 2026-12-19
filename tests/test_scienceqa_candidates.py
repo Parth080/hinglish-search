@@ -3,6 +3,7 @@ from experiments.pilot.scienceqa_candidates import (
     clean_question_hi,
     has_exact_protected_context,
     has_holdout_overlap,
+    has_known_inconsistent_solution,
 )
 
 from hinglish_search.text import normalize
@@ -98,3 +99,12 @@ def test_corrects_known_process_without_changing_unrelated_text():
     assert cleaned == "एक पाव रोटी सेंकना"
     assert changes == ["correct_known_process_phrase"]
     assert clean_question_hi("selling bread", "रोटी की एक पाव रोटी")[1] == []
+
+
+def test_holds_known_freezing_contradiction():
+    assert has_known_inconsistent_solution(
+        "Water freezing into ice is a physical change. The water changes from solid to liquid."
+    )
+    assert not has_known_inconsistent_solution(
+        "Water freezing into ice is a physical change. The water changes from liquid to solid."
+    )
