@@ -8,3 +8,7 @@
 - [National Consumer Helpline: consumer rights](https://consumerhelpline.gov.in/public/consumerrights): consumer rights information.
 
 These are source leads, not collected training examples. They cover general banking and consumer help, not the policies of a particular business. Before use, capture source text with dates and provenance, check current accuracy, screen for benchmark overlap, and review relevance. Rules and service details can change. No candidate is approved for training.
+
+## Eight-item source-linked pilot
+
+The assistant drafted eight question-and-passage pairs (four banking, four consumer-help) in `data/train/code-clean-v2/official-source-pilot.jsonl`, using paraphrases of official RBI, DICGC and National Consumer Helpline material. These are assistant-authored examples, not extracted source passages or independently checked financial/legal advice. All are held for independent review, freshness, provenance, reuse terms, and benchmark-overlap review. An exact-string comparison against 8,256 protected query strings found no matches; this does not rule out paraphrases or passage overlap. The NCH about page states that copying from the portal requires prior approval; do not treat this pilot as cleared for redistribution. Banking and consumer information can change.
