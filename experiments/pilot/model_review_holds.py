@@ -1,6 +1,8 @@
 """Snapshot model-rejected source groups for review, never as final decisions."""
 
 import json
+import os
+import tempfile
 from collections import Counter
 from experiments.pilot.quality_sample import ROOT
 
@@ -24,12 +26,18 @@ def write_snapshot(results, output, additional=()):
     for path in additional:
         if path.exists():
             counts.update(collect(path.read_bytes()))
-    temp = output.with_suffix('.tmp')
-    with temp.open('x', encoding='utf-8') as stream:
-        for (source, identifier), n in sorted(counts.items()):
-            stream.write(json.dumps({'source': source, 'source_id': identifier,
-                                     'flags': ['model_reject_needs_review'], 'pairs': n}) + '\n')
-    temp.replace(output)
+    temp = None
+    try:
+        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=output.parent,
+                                         prefix=output.name + '.', suffix='.tmp', delete=False) as stream:
+            temp = stream.name
+            for (source, identifier), n in sorted(counts.items()):
+                stream.write(json.dumps({'source': source, 'source_id': identifier,
+                                         'flags': ['model_reject_needs_review'], 'pairs': n}) + '\n')
+        os.replace(temp, output)
+    finally:
+        if temp is not None and os.path.exists(temp):
+            os.unlink(temp)
     return {'source_groups_held': len(counts), 'model_rejected_pairs': sum(counts.values()),
             'note': 'Model rejections can be wrong. Passes do not approve anything.'}
 
