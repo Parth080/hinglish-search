@@ -37,6 +37,11 @@ def validate_judge_output(row):
         raise ValueError("Judge returned a missing reason")
 
 
+def translation_review_is_paused(input_path, folder=ROOT):
+    return (input_path.parent.name.startswith('hinglish-local-review-') and
+            (folder / 'pause-translation-review-v1').exists())
+
+
 def memory_free_percent():
     result = subprocess.run(
         ["memory_pressure"], capture_output=True, text=True, timeout=5, check=True
@@ -193,6 +198,8 @@ def main():
         help="Use held sources only for diagnostic tests",
     )
     args = parser.parse_args()
+    if translation_review_is_paused(args.input):
+        raise RuntimeError('Machine is too busy: another project review is using the local model')
     rows = json.loads(args.input.read_text(encoding="utf-8"))
     if not 1 <= len(rows) <= 8:
         raise ValueError("Expected between one and eight examples")
