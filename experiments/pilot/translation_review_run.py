@@ -7,6 +7,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 import psutil
@@ -18,22 +19,28 @@ from experiments.pilot.quality_sample import INPUTS, ROOT, candidate
 FOLDER = ROOT / 'full-translation-triage-v1'
 
 
+class LocalBusy(RuntimeError):
+    """Temporary machine load or another active model requires a pause."""
+
+
 def queue_sha256(path):
     with path.open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
-def build_queue(paths, output):
+def build_queue(paths, output, kind='translation', check_resources=True):
     if output.exists():
         raise FileExistsError(output)
-    if memory_free_percent() < 65 or psutil.cpu_percent(interval=1) > 60:
+    if kind not in {'translation', 'retrieval'}:
+        raise ValueError('Unknown queue kind')
+    if check_resources and (memory_free_percent() < 65 or psutil.cpu_percent(interval=1) > 60):
         raise RuntimeError('Machine too busy to start')
     seen, count = set(), 0
     with output.open('x', encoding='utf-8', buffering=1024 * 1024) as out:
         for index, path in enumerate(paths):
             with path.open(encoding='utf-8') as stream:
                 for line_number, line in enumerate(stream, 1):
-                    if line_number % 1000 == 0 and (memory_free_percent() < 50 or psutil.cpu_percent() > 80):
+                    if check_resources and line_number % 1000 == 0 and (memory_free_percent() < 50 or psutil.cpu_percent() > 80):
                         raise RuntimeError('Resource limit reached; queue is incomplete')
                     row = candidate(json.loads(line), index == 0)
                     if row is None:
@@ -42,7 +49,7 @@ def build_queue(paths, output):
                     if key in seen:
                         continue
                     seen.add(key)
-                    if row['kind'] != 'translation':
+                    if (row['kind'] == 'translation') != (kind == 'translation'):
                         continue
                     out.write(json.dumps({'pair_id': key.hex(), **row}, ensure_ascii=False) + '\n')
                     count += 1
@@ -89,8 +96,11 @@ def run_batch(batch, results_path):
             if proc.returncode:
                 message = (proc.stderr + proc.stdout)[-1200:]
                 # Stop rather than compete with other work or a loaded model.
-                if any(x in message for x in ('busy', 'Resource limit', 'model is loaded', 'Operation not permitted')):
-                    raise RuntimeError('Local resource guard or model access stopped the run: ' + message[-400:])
+                if any(x in message for x in ('busy', 'Resource limit', 'model is loaded')):
+                    raise LocalBusy('Local resource guard paused the run')
+                if any(x in message for x in ('Operation not permitted', 'ConnectError',
+                                               'Connection refused', 'Local model unavailable')):
+                    raise RuntimeError('Local model service is unavailable: ' + message[-400:])
                 records.extend({'pair_id': r['pair_id'], 'source': r['source'], 'source_id': r['source_id'],
                                 'model_decision': 'NOT_ASSESSED_MODEL_ERROR', 'training_approved': False,
                                 'status': 'needs_independent_review'} for r in eligible)
@@ -114,17 +124,20 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('action', choices=('build', 'run'))
     parser.add_argument('--folder', type=Path, default=FOLDER)
+    parser.add_argument('--kind', choices=('translation', 'retrieval'), default='translation')
     parser.add_argument('--max-batches', type=int, default=0, help='0 means no batch limit')
     args = parser.parse_args()
     if args.action == 'build':
         args.folder.mkdir(parents=True, exist_ok=True)
         queue = args.folder / 'queue.jsonl'
-        n = build_queue([ROOT / name for name in INPUTS], queue)
+        n = build_queue([ROOT / name for name in INPUTS], queue, args.kind)
         (args.folder / 'queue-manifest.json').write_text(json.dumps(
-            {'queue_sha256': queue_sha256(queue), 'rows': n}, indent=2) + '\n')
-        print('Prepared', n, 'unapproved translation pairs', flush=True)
+            {'queue_sha256': queue_sha256(queue), 'rows': n, 'kind': args.kind}, indent=2) + '\n')
+        print('Prepared', n, 'unapproved', args.kind, 'pairs', flush=True)
         return
     manifest = json.loads((args.folder / 'queue-manifest.json').read_text())
+    if manifest.get('kind', 'translation') != 'translation':
+        raise ValueError('Translation model cannot judge a retrieval queue')
     if queue_sha256(args.folder / 'queue.jsonl') != manifest['queue_sha256']:
         raise ValueError('Translation queue changed since it was created')
     results = args.folder / 'model-triage.jsonl'
@@ -138,7 +151,7 @@ def main():
             batch.append(row)
             if len(batch) < 4:
                 continue
-            count += run_batch(batch, results)
+            count += run_when_available(batch, results)
             batches += 1
             if batches % 10 == 0:
                 print('New pairs screened:', count, flush=True)
@@ -147,8 +160,17 @@ def main():
                 break
         else:
             if batch:
-                count += run_batch(batch, results)
+                count += run_when_available(batch, results)
     print('New pairs screened:', count, '; judgments require review', flush=True)
+
+
+def run_when_available(batch, results):
+    while True:
+        try:
+            return run_batch(batch, results)
+        except LocalBusy:
+            print('Machine busy; pausing before retry.', flush=True)
+            time.sleep(30)
 
 
 if __name__ == '__main__':

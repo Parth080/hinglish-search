@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from experiments.pilot.translation_review_run import append_results, load_completed, queue_sha256, run_batch
+from experiments.pilot.translation_review_run import LocalBusy, append_results, build_queue, load_completed, queue_sha256, run_batch, run_when_available
 
 
 def test_long_pair_remains_unassessed_without_model(tmp_path):
@@ -28,3 +28,28 @@ def test_queue_hash_changes_with_data(tmp_path):
     before = queue_sha256(path)
     path.write_text('second')
     assert queue_sha256(path) != before
+
+
+def test_retrieval_queue_keeps_tasks_separate(tmp_path):
+    source = tmp_path / 'old.jsonl'
+    rows = [{'source': 'a', 'source_id': '1', 'kind': 'qa', 'question': 'q', 'text': 'a'},
+            {'source': 'b', 'source_id': '2', 'kind': 'translation', 'question': 'x', 'text': 'y'}]
+    source.write_text(''.join(json.dumps(row) + '\n' for row in rows))
+    output = tmp_path / 'queue.jsonl'
+    assert build_queue([source], output, kind='retrieval', check_resources=False) == 1
+    assert json.loads(output.read_text())['kind'] == 'qa'
+
+
+def test_busy_batches_are_retried_without_losing_data(monkeypatch, tmp_path):
+    calls = []
+
+    def fake_batch(batch, output):
+        calls.append(batch)
+        if len(calls) == 1:
+            raise LocalBusy('busy')
+        return len(batch)
+
+    monkeypatch.setattr('experiments.pilot.translation_review_run.run_batch', fake_batch)
+    monkeypatch.setattr('experiments.pilot.translation_review_run.time.sleep', lambda _: None)
+    assert run_when_available([{'pair_id': 'a'}], tmp_path / 'out') == 1
+    assert len(calls) == 2
