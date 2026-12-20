@@ -196,7 +196,7 @@ def main():
     target = args.output
     if target.exists():
         raise FileExistsError(target)
-    if memory_free_percent() < 55 or psutil.cpu_percent(interval=1) > 65:
+    if memory_free_percent() < 65 or psutil.cpu_percent(interval=1) > 60:
         raise RuntimeError("Machine is too busy to start the pilot")
     with httpx.Client(base_url="http://127.0.0.1:11434", timeout=5, trust_env=False) as client:
         active = client.get("/api/ps")
@@ -216,7 +216,7 @@ def main():
             cpu = psutil.cpu_percent(interval=2)
             free = memory_free_percent()
             readings.append({"cpu_percent": cpu, "memory_free_percent": free})
-            if free < 40 or cpu > 85 or time.monotonic() - start > 180:
+            if free < 50 or cpu > 80 or time.monotonic() - start > 180:
                 abort = "Resource limit or timeout reached"
                 break
         except (OSError, RuntimeError, subprocess.SubprocessError, psutil.Error) as exc:
