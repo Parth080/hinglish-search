@@ -29,6 +29,14 @@ STYLES = (
 )
 
 
+def validate_judge_output(row):
+    """Reject missing or malformed judge decisions instead of recording them as valid."""
+    if row.get("hinglish") not in {"PASS", "REJECT"}:
+        raise ValueError("Judge returned a missing or invalid decision")
+    if not isinstance(row.get("reason"), str) or not row["reason"].strip():
+        raise ValueError("Judge returned a missing reason")
+
+
 def memory_free_percent():
     result = subprocess.run(
         ["memory_pressure"], capture_output=True, text=True, timeout=5, check=True
@@ -254,6 +262,7 @@ def main():
                 source["question"], row.get("hinglish"), service, source.get("answer_spans", [])
             )
         else:
+            validate_judge_output(row)
             row["quality_flags"] = ["judge_result_requires_review"]
     with target.open("x", encoding="utf-8") as stream:
         json.dump(
