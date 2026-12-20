@@ -10,21 +10,6 @@ model_volume = modal.Volume.from_name("hinglish-search-models", create_if_missin
 ollama_image = modal.Image.from_registry("ollama/ollama:0.40.23", add_python="3.11")
 
 
-@app.function(
-    cpu=0.125, memory=128, timeout=30, min_containers=0, max_containers=1, scaledown_window=2
-)
-def science_context_summary(rows):
-    """Count potential missing question context; this does not approve training data."""
-    if len(rows) > 1000:
-        raise ValueError("At most 1,000 questions per check")
-    result = {"questions": len(rows), "with_hint": 0, "with_choices": 0, "with_blank": 0}
-    for row in rows:
-        result["with_hint"] += bool(row.get("hint_en"))
-        result["with_choices"] += bool(row.get("choices_en"))
-        result["with_blank"] += "()" in row.get("question_hi", "")
-    return result
-
-
 def _start_ollama():
     import os
     import subprocess
@@ -59,37 +44,6 @@ def _model_info():
     if len(matches) != 1 or not matches[0]["digest"].startswith(MODEL_DIGEST_PREFIX):
         raise RuntimeError("Missing model or unexpected model digest")
     return matches[0]
-
-
-@app.function(
-    image=ollama_image,
-    volumes={"/models": model_volume},
-    cpu=1,
-    memory=2048,
-    timeout=900,
-    min_containers=0,
-    max_containers=1,
-    scaledown_window=2,
-)
-def prepare_qwen():
-    """Download model on CPU, so the GPU is not billed during the download."""
-    import subprocess
-
-    server = _start_ollama()
-    try:
-        subprocess.run(
-            ["ollama", "pull", MODEL],
-            check=True,
-            timeout=780,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
-        info = _model_info()
-        model_volume.commit()
-        return {"model": MODEL, "digest": info["digest"], "bytes": info["size"]}
-    finally:
-        server.terminate()
-        server.wait(timeout=10)
 
 
 @app.function(

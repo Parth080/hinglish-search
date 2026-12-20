@@ -17,9 +17,7 @@ FOLDER = Path(__file__).resolve().parents[1] / "data/train/code-clean-v2"
 
 
 def main():
-    if sys.argv[1:] == ["prepare"]:
-        print(json.dumps(modal.Function.from_name("hinglish-search", "prepare_qwen").remote()))
-    elif sys.argv[1:] == ["run"]:
+    if sys.argv[1:] == ["run"]:
         source = FOLDER / "preserve-terms-pilot-input.json"
         output = FOLDER / "modal-qwen-pilot-output.json"
         if output.exists():
@@ -42,7 +40,7 @@ def main():
             json.dump(result, stream, ensure_ascii=False, indent=2)
         print(f"Saved {len(result['questions'])} unapproved questions to {output}")
     else:
-        raise SystemExit("Usage: python -m experiments.modal_qwen_pilot prepare|run")
+        raise SystemExit("Usage: python -m experiments.modal_qwen_pilot run")
 
 
 if __name__ == "__main__":
