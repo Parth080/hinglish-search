@@ -23,12 +23,13 @@ def held_source_ids(rows, folder=ROOT):
                 held_ids.add(source_id)
                 if filename.startswith("medical-"):
                     held_medical_pages.add(source_id.split("#", 1)[0])
-    quality_file = folder / "source-quality-flags-v1.jsonl"
-    if quality_file.exists():
-        with quality_file.open(encoding="utf-8") as src:
-            for line in src:
-                record = json.loads(line)
-                quality_holds.add((record["source"], record["source_id"]))
+    for filename in ("source-quality-flags-v1.jsonl", "quality-sample-holds-v1.jsonl"):
+        quality_file = folder / filename
+        if quality_file.exists():
+            with quality_file.open(encoding="utf-8") as src:
+                for line in src:
+                    record = json.loads(line)
+                    quality_holds.add((record["source"], record["source_id"]))
     quality_ids = {source_id for _, source_id in quality_holds}
     return [
         row["source_id"]

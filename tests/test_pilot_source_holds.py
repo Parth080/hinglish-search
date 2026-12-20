@@ -37,3 +37,11 @@ def test_quality_flags_match_source_and_fail_safe_without_source(tmp_path):
         {"source_id": "10"},
     ]
     assert held_source_ids(rows, tmp_path) == ["10", "10"]
+
+
+def test_sample_review_holds_are_used(tmp_path):
+    (tmp_path / "quality-sample-holds-v1.jsonl").write_text(
+        json.dumps({"source": "hinge", "source_id": "20", "flags": ["sample_review_hold"]})
+        + "\n"
+    )
+    assert held_source_ids([{"source": "hinge", "source_id": "20"}], tmp_path) == ["20"]
