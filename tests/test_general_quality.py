@@ -1,6 +1,19 @@
 from experiments.pilot.general_quality import check
 
 
+def test_flags_added_obligation_and_lost_person_question():
+    assert "possible_added_obligation" in check(
+        "Who maintains the edict?", "Edict kisko maintain karna chahiye?"
+    )
+    assert "person_question_may_have_changed" in check(
+        "Rudi and Tito are names that what person assumed?",
+        "Rudi aur Tito kisi insaan ne kya naam maana?",
+    )
+    assert "possible_added_obligation" not in check(
+        "Who should maintain the edict?", "Edict kisko maintain karna chahiye?"
+    )
+
+
 def test_flags_climate_translated_as_weather():
     assert "climate_may_have_changed_to_weather" in check(
         "What is the climate like in Southeast Asia?", "Southeast Asia ka mausam kaisa hai?"

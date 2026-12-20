@@ -15,6 +15,17 @@ def check(source, generated, service="", answers=()):
         issues.append("possible_profanity")
     source_folded = source.casefold()
     generated_folded = generated.casefold()
+    if re.search(
+        r"\b(?:chahiye|chaahiye|chaiye|should|must|ought)\b", generated_folded
+    ) and not re.search(
+        r"\b(?:should|must|ought|needs?|requires?|necessary)\b|चाहिए", source_folded
+    ):
+        issues.append("possible_added_obligation")
+    if re.search(r"\b(?:who|what person|which person)\b", source_folded) and not re.search(
+        r"\b(?:who|which person|what person|kaun|kon|kis|kisne|kisko|kise|kaunse)\b",
+        generated_folded,
+    ):
+        issues.append("person_question_may_have_changed")
     if (
         re.search(r"\bclimate\b", source_folded)
         and re.search(r"\b(?:mausam|mosam)\b", generated_folded)
