@@ -91,6 +91,10 @@ def main():
                                 stdout=log, stderr=subprocess.STDOUT, cwd=cwd)
             if qa.returncode:
                 raise RuntimeError('Question-passage triage stopped')
+            qa_retry = subprocess.run([sys.executable, '-m', 'experiments.pilot.qa_review_run', '--retry-errors'],
+                                      stdout=log, stderr=subprocess.STDOUT, cwd=cwd)
+            if qa_retry.returncode:
+                raise RuntimeError('Question-passage retry stopped')
             (TRANSLATIONS / 'needs-independent-review.json').write_text(json.dumps({
                 'status': 'model_triage_only', 'training_approved': False,
                 'note': 'Medical, factual, semantic, unassessed and model outputs require independent review.'

@@ -47,17 +47,26 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--folder', type=Path, default=FOLDER)
     parser.add_argument('--max-pairs', type=int, default=0)
+    parser.add_argument('--retry-errors', action='store_true')
     args = parser.parse_args()
     manifest = json.loads((args.folder / 'queue-manifest.json').read_text())
     if manifest.get('kind') != 'retrieval' or queue_sha256(args.folder / 'queue.jsonl') != manifest['queue_sha256']:
         raise ValueError('Unexpected or changed retrieval queue')
-    output = args.folder / 'model-triage.jsonl'
+    initial = args.folder / 'model-triage.jsonl'
+    retry_ids = None
+    if args.retry_errors:
+        with initial.open(encoding='utf-8') as stream:
+            retry_ids = {r['pair_id'] for r in map(json.loads, stream)
+                         if r['model_decision'] == 'NOT_ASSESSED_MODEL_ERROR'}
+        output = args.folder / 'model-triage-retry.jsonl'
+    else:
+        output = initial
     done = load_completed(output)
     count = 0
     with (args.folder / 'queue.jsonl').open(encoding='utf-8') as stream:
         for line in stream:
             row = json.loads(line)
-            if row['pair_id'] in done:
+            if row['pair_id'] in done or (retry_ids is not None and row['pair_id'] not in retry_ids):
                 continue
             process(row, output)
             count += 1
