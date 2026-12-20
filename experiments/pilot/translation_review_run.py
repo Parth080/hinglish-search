@@ -152,6 +152,7 @@ def main():
     else:
         results = initial_results
     complete = load_completed(results)
+    batch_size = 1 if args.action == 'retry-errors' else 4
     def update_holds():
         if args.folder.resolve() == FOLDER.resolve() and initial_results.exists():
             write_snapshot(initial_results, ROOT / 'model-review-holds-v1.jsonl',
@@ -165,7 +166,7 @@ def main():
             if row['pair_id'] in complete or (retry_ids is not None and row['pair_id'] not in retry_ids):
                 continue
             batch.append(row)
-            if len(batch) < 4:
+            if len(batch) < batch_size:
                 continue
             count += run_when_available(batch, results)
             batches += 1

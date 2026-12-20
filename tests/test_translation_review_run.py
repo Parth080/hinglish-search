@@ -57,15 +57,16 @@ def test_busy_batches_are_retried_without_losing_data(monkeypatch, tmp_path):
 
 def test_retry_only_targets_unassessed_model_errors(monkeypatch, tmp_path):
     queue = tmp_path / 'queue.jsonl'
-    queue.write_text(''.join(json.dumps({'pair_id': i}) + '\n' for i in ('a', 'b')))
+    queue.write_text(''.join(json.dumps({'pair_id': i}) + '\n' for i in ('a', 'b', 'c')))
     (tmp_path / 'queue-manifest.json').write_text(json.dumps({'queue_sha256': queue_sha256(queue)}))
     (tmp_path / 'model-triage.jsonl').write_text(
         json.dumps({'pair_id': 'a', 'model_decision': 'NOT_ASSESSED_MODEL_ERROR'}) + '\n' +
-        json.dumps({'pair_id': 'b', 'model_decision': 'PASS'}) + '\n'
+        json.dumps({'pair_id': 'b', 'model_decision': 'PASS'}) + '\n' +
+        json.dumps({'pair_id': 'c', 'model_decision': 'NOT_ASSESSED_MODEL_ERROR'}) + '\n'
     )
     batches = []
     monkeypatch.setattr('experiments.pilot.translation_review_run.run_when_available',
                         lambda batch, _: batches.append(batch[:]) or len(batch))
     monkeypatch.setattr('sys.argv', ['runner', 'retry-errors', '--folder', str(tmp_path)])
     main()
-    assert [row['pair_id'] for batch in batches for row in batch] == ['a']
+    assert [[row['pair_id'] for row in batch] for batch in batches] == [['a'], ['c']]
