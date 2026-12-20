@@ -99,7 +99,8 @@ def run_batch(batch, results_path):
                 if any(x in message for x in ('busy', 'Resource limit', 'model is loaded')):
                     raise LocalBusy('Local resource guard paused the run')
                 if any(x in message for x in ('Operation not permitted', 'ConnectError',
-                                               'Connection refused', 'Local model unavailable')):
+                                               'Connection refused', 'All connection attempts failed',
+                                               'Local model unavailable')):
                     raise RuntimeError('Local model service is unavailable: ' + message[-400:])
                 records.extend({'pair_id': r['pair_id'], 'source': r['source'], 'source_id': r['source_id'],
                                 'model_decision': 'NOT_ASSESSED_MODEL_ERROR', 'training_approved': False,
