@@ -1,0 +1,38 @@
+"""Snapshot model-rejected source groups for review, never as final decisions."""
+
+import json
+from collections import Counter
+from experiments.pilot.quality_sample import ROOT
+
+RESULTS = ROOT / 'full-translation-triage-v1/model-triage.jsonl'
+OUTPUT = ROOT / 'model-review-holds-v1.jsonl'
+
+
+def collect(raw):
+    # The writer may be appending a batch. Ignore an incomplete final line.
+    complete = raw[:raw.rfind(b'\n') + 1] if b'\n' in raw else b''
+    counts = Counter()
+    for line in complete.splitlines():
+        row = json.loads(line)
+        if row.get('model_decision') == 'REJECT':
+            counts[(row['source'], row['source_id'])] += 1
+    return counts
+
+
+def write_snapshot(results, output, additional=()):
+    counts = collect(results.read_bytes())
+    for path in additional:
+        if path.exists():
+            counts.update(collect(path.read_bytes()))
+    temp = output.with_suffix('.tmp')
+    with temp.open('x', encoding='utf-8') as stream:
+        for (source, identifier), n in sorted(counts.items()):
+            stream.write(json.dumps({'source': source, 'source_id': identifier,
+                                     'flags': ['model_reject_needs_review'], 'pairs': n}) + '\n')
+    temp.replace(output)
+    return {'source_groups_held': len(counts), 'model_rejected_pairs': sum(counts.values()),
+            'note': 'Model rejections can be wrong. Passes do not approve anything.'}
+
+
+if __name__ == '__main__':
+    print(json.dumps(write_snapshot(RESULTS, OUTPUT)))

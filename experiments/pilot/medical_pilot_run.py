@@ -290,6 +290,7 @@ def main():
                         "quality-sample-holds-v1.jsonl",
                         "quality-sample-holds-v2.jsonl",
                         "full-number-holds-v1.jsonl",
+                        "model-review-holds-v1.jsonl",
                     )
                 ),
                 "held_source_diagnostic_override": args.allow_held_for_test,

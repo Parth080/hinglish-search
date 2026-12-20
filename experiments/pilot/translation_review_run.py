@@ -14,6 +14,7 @@ import psutil
 
 from experiments.pilot.clean_existing_hinglish import pair_key
 from experiments.pilot.medical_pilot_run import memory_free_percent
+from experiments.pilot.model_review_holds import write_snapshot
 from experiments.pilot.quality_sample import INPUTS, ROOT, candidate
 
 FOLDER = ROOT / 'full-translation-triage-v1'
@@ -151,6 +152,12 @@ def main():
     else:
         results = initial_results
     complete = load_completed(results)
+    def update_holds():
+        if args.folder.resolve() == FOLDER.resolve() and initial_results.exists():
+            write_snapshot(initial_results, ROOT / 'model-review-holds-v1.jsonl',
+                           additional=(args.folder / 'model-triage-retry.jsonl',))
+
+    update_holds()
     batch, count, batches = [], 0, 0
     with (args.folder / 'queue.jsonl').open(encoding='utf-8') as stream:
         for line in stream:
@@ -164,12 +171,15 @@ def main():
             batches += 1
             if batches % 10 == 0:
                 print('New pairs screened:', count, flush=True)
+            if batches % 100 == 0:
+                update_holds()
             batch = []
             if args.max_batches and batches >= args.max_batches:
                 break
         else:
             if batch:
                 count += run_when_available(batch, results)
+    update_holds()
     print('New pairs screened:', count, '; judgments require review', flush=True)
 
 

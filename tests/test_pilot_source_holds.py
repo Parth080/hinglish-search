@@ -61,3 +61,11 @@ def test_numeric_mismatch_holds_are_used(tmp_path):
         + "\n"
     )
     assert held_source_ids([{"source": "hinge", "source_id": "22"}], tmp_path) == ["22"]
+
+
+def test_model_warning_holds_are_used(tmp_path):
+    (tmp_path / "model-review-holds-v1.jsonl").write_text(
+        json.dumps({"source": "hinge", "source_id": "23", "flags": ["model_reject_needs_review"]})
+        + "\n"
+    )
+    assert held_source_ids([{"source": "hinge", "source_id": "23"}], tmp_path) == ["23"]
