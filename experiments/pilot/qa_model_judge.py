@@ -30,10 +30,12 @@ def worker(question, passage, out):
             models = [m for m in tags.json()['models'] if m['name'] == MODEL]
             if len(models) != 1 or models[0].get('remote_host') or models[0].get('remote_model'):
                 raise ValueError('Local model unavailable')
-            prompt = ('Decide whether the supplied passage contains information relevant to the query. '
-                      'Do not use outside knowledge, infer missing facts, or verify medical correctness. '
-                      'If the passage does not supply enough information, or the query needs missing '
-                      'context, choose UNCERTAIN or NOT_RELEVANT. Return a JSON object with assessment '
+            prompt = ('Check whether the supplied passage explicitly supports an answer to the exact '
+                      'query, including all people, dates, quantities, scope, and other qualifiers. '
+                      'A passage about the same topic is not enough. Do not infer missing facts, '
+                      'use outside knowledge, or verify medical correctness. If a subject is missing, '
+                      'the passage only answers a narrower question, or the evidence is unclear, '
+                      'choose UNCERTAIN or NOT_RELEVANT. Return a JSON object with assessment '
                       'RELEVANT, NOT_RELEVANT, or UNCERTAIN, and a brief reason.\n' +
                       json.dumps({'query': question, 'passage': passage}, ensure_ascii=False))
             response = client.post('/api/chat', json={'model': MODEL, 'stream': False, 'think': False,
