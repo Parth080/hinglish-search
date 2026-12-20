@@ -75,13 +75,18 @@ def main():
         raise FileExistsError(args.output)
     if memory_free_percent() < 65 or psutil.cpu_percent(interval=1) > 60:
         raise RuntimeError("Machine is too busy to start")
-    rows, counts = sample([ROOT / path for path in INPUTS], args.size, args.seed)
+    paths = [ROOT / path for path in INPUTS]
+    input_hashes = {}
+    for path in paths:
+        with path.open("rb") as stream:
+            input_hashes[str(path.relative_to(ROOT))] = hashlib.file_digest(stream, "sha256").hexdigest()
+    rows, counts = sample(paths, args.size, args.seed)
     args.output.mkdir(parents=True)
     with (args.output / "sample.jsonl").open("x", encoding="utf-8") as out:
         for row in rows:
             out.write(json.dumps(row, ensure_ascii=False) + "\n")
     (args.output / "manifest.json").write_text(json.dumps({"seed": args.seed, "per_stratum": args.size,
-        "unique_pairs": sum(counts.values()), "population_by_stratum": counts,
+        "unique_pairs": sum(counts.values()), "population_by_stratum": counts, "input_sha256": input_hashes,
         "sampled": len(rows), "status": "pending_review", "unit": "unique normalized pair",
         "note": "Strata are sampled separately; shared source groups can make samples correlated."
     }, indent=2) + "\n", encoding="utf-8")

@@ -45,3 +45,11 @@ def test_sample_review_holds_are_used(tmp_path):
         + "\n"
     )
     assert held_source_ids([{"source": "hinge", "source_id": "20"}], tmp_path) == ["20"]
+
+
+def test_expanded_sample_holds_are_used(tmp_path):
+    (tmp_path / "quality-sample-holds-v2.jsonl").write_text(
+        json.dumps({"source": "massive_train", "source_id": "21", "flags": ["sample_review_hold"]})
+        + "\n"
+    )
+    assert held_source_ids([{"source": "massive_train", "source_id": "21"}], tmp_path) == ["21"]

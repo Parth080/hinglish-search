@@ -281,6 +281,7 @@ def main():
                         "scienceqa-translation-hold.jsonl",
                         "source-quality-flags-v1.jsonl",
                         "quality-sample-holds-v1.jsonl",
+                        "quality-sample-holds-v2.jsonl",
                     )
                 ),
                 "held_source_diagnostic_override": args.allow_held_for_test,
