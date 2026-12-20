@@ -24,7 +24,7 @@ def held_source_ids(rows, folder=ROOT):
                 if filename.startswith("medical-"):
                     held_medical_pages.add(source_id.split("#", 1)[0])
     for filename in ("source-quality-flags-v1.jsonl", "quality-sample-holds-v1.jsonl",
-                     "quality-sample-holds-v2.jsonl"):
+                     "quality-sample-holds-v2.jsonl", "full-number-holds-v1.jsonl"):
         quality_file = folder / filename
         if quality_file.exists():
             with quality_file.open(encoding="utf-8") as src:

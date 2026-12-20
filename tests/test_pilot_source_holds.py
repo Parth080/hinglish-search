@@ -53,3 +53,11 @@ def test_expanded_sample_holds_are_used(tmp_path):
         + "\n"
     )
     assert held_source_ids([{"source": "massive_train", "source_id": "21"}], tmp_path) == ["21"]
+
+
+def test_numeric_mismatch_holds_are_used(tmp_path):
+    (tmp_path / "full-number-holds-v1.jsonl").write_text(
+        json.dumps({"source": "hinge", "source_id": "22", "flags": ["numeric_tokens_differ"]})
+        + "\n"
+    )
+    assert held_source_ids([{"source": "hinge", "source_id": "22"}], tmp_path) == ["22"]
