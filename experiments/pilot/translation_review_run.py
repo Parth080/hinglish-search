@@ -1,6 +1,7 @@
 """Resource-limited, resumable local translation triage; judgments never approve data."""
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
@@ -15,6 +16,11 @@ from experiments.pilot.medical_pilot_run import memory_free_percent
 from experiments.pilot.quality_sample import INPUTS, ROOT, candidate
 
 FOLDER = ROOT / 'full-translation-triage-v1'
+
+
+def queue_sha256(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
 def build_queue(paths, output):
@@ -112,9 +118,15 @@ def main():
     args = parser.parse_args()
     if args.action == 'build':
         args.folder.mkdir(parents=True, exist_ok=True)
-        n = build_queue([ROOT / name for name in INPUTS], args.folder / 'queue.jsonl')
+        queue = args.folder / 'queue.jsonl'
+        n = build_queue([ROOT / name for name in INPUTS], queue)
+        (args.folder / 'queue-manifest.json').write_text(json.dumps(
+            {'queue_sha256': queue_sha256(queue), 'rows': n}, indent=2) + '\n')
         print('Prepared', n, 'unapproved translation pairs', flush=True)
         return
+    manifest = json.loads((args.folder / 'queue-manifest.json').read_text())
+    if queue_sha256(args.folder / 'queue.jsonl') != manifest['queue_sha256']:
+        raise ValueError('Translation queue changed since it was created')
     results = args.folder / 'model-triage.jsonl'
     complete = load_completed(results)
     batch, count, batches = [], 0, 0
