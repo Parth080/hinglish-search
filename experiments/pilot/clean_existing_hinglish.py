@@ -4,10 +4,12 @@ import ast
 import csv
 import hashlib
 import json
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
 import psutil
+from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 from experiments.pilot.clean_collection import PLACEHOLDER, PRIVATE
 from experiments.pilot.match_and_screen import index_questions, similar
 from experiments.pilot.medical_pilot_run import memory_free_percent
@@ -30,6 +32,7 @@ SOURCE_HASHES = {
         for name in ("official-splits.json", "official-problems.json")
     },
 }
+FORMAT_PLACEHOLDER = re.compile(r"\{[^{}\n]{1,80}\}|%(?:\d+\$)?[sdif](?![a-z])", re.I)
 
 
 def pair_key(query, passage):
@@ -43,12 +46,32 @@ def valid_text(value):
         and len(value) <= 5000
         and not PRIVATE.search(value)
         and not PLACEHOLDER.search(value)
+        and not FORMAT_PLACEHOLDER.search(value)
     )
 
 
 def phonetic(value):
     tokens = phonetic_tokens(value)
     return "".join(tokens) if len(tokens) >= 3 else ""
+
+
+def possible_alignment_error(variants, english):
+    """Flag obvious disagreements; this does not establish semantic equivalence."""
+    english_words = set(re.findall(r"[a-z]+", english.lower()))
+    english_numbers = set(re.findall(r"\d+", english))
+    for variant in variants:
+        words = re.findall(r"[a-z]+", variant.lower())
+        content = {word for word in words if word not in ENGLISH_STOP_WORDS and len(word) > 2}
+        if (
+            len(words) >= 5
+            and sum(word in ENGLISH_STOP_WORDS for word in words) >= 2
+            and len(content) >= 3
+            and not content.intersection(english_words)
+        ):
+            return True
+        if set(re.findall(r"\d+", variant)) - english_numbers:
+            return True
+    return False
 
 
 def protected_data():
@@ -187,6 +210,9 @@ def main():
         checks, passages, pairs = extracted
         if overlaps(checks, passages, protected):
             stats[f"{source}_benchmark_flagged_rows"] += 1
+            continue
+        if source == "hinge" and possible_alignment_error([q for q, _ in pairs], passages[0]):
+            stats["hinge_alignment_flagged_rows"] += 1
             continue
         for query, passage in pairs:
             candidates.append((source, source_id, query.strip(), passage.strip()))

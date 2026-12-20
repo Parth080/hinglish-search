@@ -1,5 +1,7 @@
 """The single Modal app for Hinglish Search; idle resources scale to zero."""
 
+from pathlib import Path
+
 import modal
 
 app = modal.App("hinglish-search", image=modal.Image.debian_slim(python_version="3.11"))
@@ -8,6 +10,24 @@ MODEL = "qwen3.5:9b-q4_K_M"
 MODEL_DIGEST_PREFIX = "56671c2ab938"
 model_volume = modal.Volume.from_name("hinglish-search-models", create_if_missing=True)
 ollama_image = modal.Image.from_registry("ollama/ollama:0.40.23", add_python="3.11")
+ROOT = Path(__file__).resolve().parents[1]
+training_image = (
+    modal.Image.debian_slim(python_version="3.12")
+    .uv_sync(
+        uv_project_dir=str(ROOT),
+        extras=["ml", "vision-deps"],
+        frozen=True,
+        extra_options="--no-dev",
+    )
+    .add_local_dir(
+        ROOT / "src/hinglish_search",
+        "/root/project/src/hinglish_search",
+        ignore=["**/__pycache__/**", "**/*.pyc"],
+    )
+    .add_local_file(
+        ROOT / "experiments/pilot/run_embedding_smoke.py", "/root/project/run_embedding_smoke.py"
+    )
+)
 
 
 def _start_ollama():
@@ -114,3 +134,27 @@ def qwen_small_pilot(questions):
     finally:
         server.terminate()
         server.wait(timeout=10)
+
+
+@app.function(
+    image=training_image,
+    volumes={"/models": model_volume},
+    gpu="L4",
+    cpu=2,
+    memory=8192,
+    timeout=600,
+    startup_timeout=300,
+    min_containers=0,
+    max_containers=1,
+    scaledown_window=2,
+)
+def train_embedding_smoke(train, dev):
+    """Run one bounded GPU smoke test and persist its experimental checkpoint."""
+    import sys
+
+    sys.path[:0] = ["/root/project", "/root/project/src"]
+    from run_embedding_smoke import run
+
+    metrics = run(train, dev)
+    model_volume.commit()
+    return metrics
