@@ -1,0 +1,143 @@
+"""Resource-limited, resumable local translation triage; judgments never approve data."""
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import psutil
+
+from experiments.pilot.clean_existing_hinglish import pair_key
+from experiments.pilot.medical_pilot_run import memory_free_percent
+from experiments.pilot.quality_sample import INPUTS, ROOT, candidate
+
+FOLDER = ROOT / 'full-translation-triage-v1'
+
+
+def build_queue(paths, output):
+    if output.exists():
+        raise FileExistsError(output)
+    if memory_free_percent() < 65 or psutil.cpu_percent(interval=1) > 60:
+        raise RuntimeError('Machine too busy to start')
+    seen, count = set(), 0
+    with output.open('x', encoding='utf-8', buffering=1024 * 1024) as out:
+        for index, path in enumerate(paths):
+            with path.open(encoding='utf-8') as stream:
+                for line_number, line in enumerate(stream, 1):
+                    if line_number % 1000 == 0 and (memory_free_percent() < 50 or psutil.cpu_percent() > 80):
+                        raise RuntimeError('Resource limit reached; queue is incomplete')
+                    row = candidate(json.loads(line), index == 0)
+                    if row is None:
+                        continue
+                    key = pair_key(row['query'], row['positive'])
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    if row['kind'] != 'translation':
+                        continue
+                    out.write(json.dumps({'pair_id': key.hex(), **row}, ensure_ascii=False) + '\n')
+                    count += 1
+    return count
+
+
+def load_completed(path):
+    if not path.exists():
+        return set()
+    seen = set()
+    with path.open(encoding='utf-8') as stream:
+        for line in stream:
+            row = json.loads(line)
+            if row['pair_id'] in seen:
+                raise ValueError('Repeated pair in checkpoint')
+            seen.add(row['pair_id'])
+    return seen
+
+
+def append_results(path, records):
+    with path.open('a', encoding='utf-8') as stream:
+        for row in records:
+            stream.write(json.dumps(row, ensure_ascii=False) + '\n')
+        stream.flush()
+        os.fsync(stream.fileno())
+
+
+def run_batch(batch, results_path):
+    eligible = [r for r in batch if len(r['query']) <= 300 and len(r['positive']) <= 300]
+    too_long = [r for r in batch if r not in eligible]
+    records = [{'pair_id': r['pair_id'], 'source': r['source'], 'source_id': r['source_id'],
+                'model_decision': 'NOT_ASSESSED_LENGTH', 'training_approved': False,
+                'status': 'needs_independent_review'} for r in too_long]
+    if eligible:
+        with tempfile.TemporaryDirectory(prefix='hinglish-local-review-') as tmp:
+            path = Path(tmp)
+            inputs = [{'source_id': r['pair_id'], 'source': r['source'],
+                       'question': r['positive'], 'rewrite': r['query']} for r in eligible]
+            (path / 'input.json').write_text(json.dumps(inputs, ensure_ascii=False))
+            cmd = [sys.executable, '-m', 'experiments.pilot.medical_pilot_run', '--model', 'qwen3.5:9b',
+                   '--mode', 'judge', '--input', str(path / 'input.json'),
+                   '--output', str(path / 'output.json')]
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=240)
+            if proc.returncode:
+                message = (proc.stderr + proc.stdout)[-1200:]
+                # Stop rather than compete with other work or a loaded model.
+                if any(x in message for x in ('busy', 'Resource limit', 'model is loaded', 'Operation not permitted')):
+                    raise RuntimeError('Local resource guard or model access stopped the run: ' + message[-400:])
+                records.extend({'pair_id': r['pair_id'], 'source': r['source'], 'source_id': r['source_id'],
+                                'model_decision': 'NOT_ASSESSED_MODEL_ERROR', 'training_approved': False,
+                                'status': 'needs_independent_review'} for r in eligible)
+            else:
+                result = json.loads((path / 'output.json').read_text())
+                scores = {r['id']: r for r in result['questions']}
+                if set(scores) != {r['pair_id'] for r in eligible}:
+                    raise ValueError('Model output does not match input')
+                for row in eligible:
+                    score = scores[row['pair_id']]
+                    records.append({'pair_id': row['pair_id'], 'source': row['source'],
+                                    'source_id': row['source_id'], 'model_decision': score['hinglish'],
+                                    'reason': score['reason'], 'model_digest': result['digest'],
+                                    'training_approved': False, 'status': 'needs_independent_review',
+                                    'monitor': result['monitor']})
+    append_results(results_path, records)
+    return len(records)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('action', choices=('build', 'run'))
+    parser.add_argument('--folder', type=Path, default=FOLDER)
+    parser.add_argument('--max-batches', type=int, default=0, help='0 means no batch limit')
+    args = parser.parse_args()
+    if args.action == 'build':
+        args.folder.mkdir(parents=True, exist_ok=True)
+        n = build_queue([ROOT / name for name in INPUTS], args.folder / 'queue.jsonl')
+        print('Prepared', n, 'unapproved translation pairs', flush=True)
+        return
+    results = args.folder / 'model-triage.jsonl'
+    complete = load_completed(results)
+    batch, count, batches = [], 0, 0
+    with (args.folder / 'queue.jsonl').open(encoding='utf-8') as stream:
+        for line in stream:
+            row = json.loads(line)
+            if row['pair_id'] in complete:
+                continue
+            batch.append(row)
+            if len(batch) < 4:
+                continue
+            count += run_batch(batch, results)
+            batches += 1
+            if batches % 10 == 0:
+                print('New pairs screened:', count, flush=True)
+            batch = []
+            if args.max_batches and batches >= args.max_batches:
+                break
+        else:
+            if batch:
+                count += run_batch(batch, results)
+    print('New pairs screened:', count, '; judgments require review', flush=True)
+
+
+if __name__ == '__main__':
+    main()
