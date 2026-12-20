@@ -1,0 +1,11 @@
+{
+  "status": "experimental_smoke_only",
+  "train_pairs": 24,
+  "dev_pairs": 6,
+  "steps": 6,
+  "loss": 0.012578924496968588,
+  "dev_mrr_before": 1.0,
+  "dev_mrr_after": 1.0,
+  "peak_gpu_bytes": 5188354048,
+  "base_sha256": "a0427f792854a07fa6804101db10de29fdc3d87901c85d7a1f8eed74f91bf803"
+}
