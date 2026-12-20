@@ -11,7 +11,7 @@ from pathlib import Path
 import psutil
 
 from experiments.pilot.quality_sample import ROOT
-from experiments.pilot.translation_review_run import queue_sha256
+from experiments.pilot.translation_review_run import load_completed, queue_sha256
 
 TRANSLATIONS = ROOT / 'full-translation-triage-v1'
 RETRIEVAL = ROOT / 'full-retrieval-triage-v1'
@@ -42,6 +42,11 @@ def read_new_results(path, position, seen, expected):
             if identifier not in expected or identifier in seen:
                 raise ValueError('Unexpected or duplicate result')
             seen.add(identifier)
+
+
+def verify_complete(folder):
+    if load_completed(folder / 'model-triage.jsonl') != load_queue(folder):
+        raise ValueError('Question-passage triage is incomplete or contains unexpected IDs')
 
 
 def owned_translation(pid, cwd):
@@ -95,6 +100,7 @@ def main():
                                       stdout=log, stderr=subprocess.STDOUT, cwd=cwd)
             if qa_retry.returncode:
                 raise RuntimeError('Question-passage retry stopped')
+            verify_complete(RETRIEVAL)
             (TRANSLATIONS / 'needs-independent-review.json').write_text(json.dumps({
                 'status': 'model_triage_only', 'training_approved': False,
                 'note': 'Medical, factual, semantic, unassessed and model outputs require independent review.'
