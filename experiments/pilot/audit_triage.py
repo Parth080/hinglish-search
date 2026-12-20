@@ -8,6 +8,7 @@ from pathlib import Path
 
 from experiments.pilot.clean_collection import PLACEHOLDER, PRIVATE
 from experiments.pilot.clean_existing_hinglish import FORMAT_PLACEHOLDER
+from experiments.pilot.clean_comi_lingua import MEDICAL_TERMS
 from experiments.pilot.context_question_screen import flags as context_flags
 from experiments.pilot.source_holds import held_source_ids
 from experiments.pilot.source_quality_flags import needs_image
@@ -16,8 +17,14 @@ ROOT = Path(__file__).resolve().parents[2] / 'data/train/code-clean-v2'
 FOLDER = ROOT / 'quality-sample-v2'
 DEVANAGARI = re.compile(r'[\u0900-\u097f]')
 LATIN = re.compile(r'[a-zA-Z]')
+POSITIONAL_PLACEHOLDER = re.compile(r'%(?:[1-9]\d*|n)(?![a-zA-Z])')
 MEDICAL = {'medquad', 'hindi_medical'}
 SYNTHETIC = {'hinglish-retrieval-train', 'bitext_banking', 'bitext_support'}
+EXTRA_MEDICAL = re.compile(
+    r'\b(?:asthma|allerg\w*|patient\w*|vaccin\w*|illness\w*|hospital\w*|'
+    r'health\w*|medicine\w*|medical|dosage|therapy|diagnos\w*|treatment\w*)\b'
+    r'|इलाज|रोग|बीमारी|दवा|अस्पताल|चिकित्सा', re.I
+)
 
 
 def screen(row, held=False):
@@ -29,12 +36,15 @@ def screen(row, held=False):
     issues.extend(context_flags(query))
     if PRIVATE.search(query) or PRIVATE.search(positive):
         issues.append('possible_private_data')
-    if any(p.search(text) for p in (PLACEHOLDER, FORMAT_PLACEHOLDER) for text in (query, positive)):
+    if any(p.search(text) for p in (PLACEHOLDER, FORMAT_PLACEHOLDER, POSITIONAL_PLACEHOLDER)
+           for text in (query, positive)):
         issues.append('possible_placeholder')
     if held:
         issues.append('source_previously_held')
     if row['source'] in MEDICAL:
         issues.append('medical_expert_required')
+    elif any(pattern.search(query + ' ' + positive) for pattern in (MEDICAL_TERMS, EXTRA_MEDICAL)):
+        issues.append('possible_medical_content_needs_review')
     if row['source'] in SYNTHETIC:
         issues.append('synthetic_claims_unverified')
     if len(positive) > 2000:
