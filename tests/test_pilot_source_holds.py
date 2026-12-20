@@ -24,3 +24,16 @@ def test_blocks_held_general_ids_and_related_medical_pages(tmp_path):
 
 def test_missing_local_hold_files_do_not_invent_holds(tmp_path):
     assert held_source_ids([{"source_id": "other"}], tmp_path) == []
+
+
+def test_quality_flags_match_source_and_fail_safe_without_source(tmp_path):
+    (tmp_path / "source-quality-flags-v1.jsonl").write_text(
+        json.dumps({"source": "massive_train", "source_id": "10", "flags": ["localized"]})
+        + "\n"
+    )
+    rows = [
+        {"source": "massive_train", "source_id": "10"},
+        {"source": "other", "source_id": "10"},
+        {"source_id": "10"},
+    ]
+    assert held_source_ids(rows, tmp_path) == ["10", "10"]
