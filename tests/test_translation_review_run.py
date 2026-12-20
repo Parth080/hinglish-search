@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from experiments.pilot.translation_review_run import LocalBusy, append_results, build_queue, load_completed, queue_sha256, run_batch, run_when_available
+from experiments.pilot.translation_review_run import LocalBusy, append_results, build_queue, load_completed, main, queue_sha256, run_batch, run_when_available
 
 
 def test_long_pair_remains_unassessed_without_model(tmp_path):
@@ -53,3 +53,19 @@ def test_busy_batches_are_retried_without_losing_data(monkeypatch, tmp_path):
     monkeypatch.setattr('experiments.pilot.translation_review_run.time.sleep', lambda _: None)
     assert run_when_available([{'pair_id': 'a'}], tmp_path / 'out') == 1
     assert len(calls) == 2
+
+
+def test_retry_only_targets_unassessed_model_errors(monkeypatch, tmp_path):
+    queue = tmp_path / 'queue.jsonl'
+    queue.write_text(''.join(json.dumps({'pair_id': i}) + '\n' for i in ('a', 'b')))
+    (tmp_path / 'queue-manifest.json').write_text(json.dumps({'queue_sha256': queue_sha256(queue)}))
+    (tmp_path / 'model-triage.jsonl').write_text(
+        json.dumps({'pair_id': 'a', 'model_decision': 'NOT_ASSESSED_MODEL_ERROR'}) + '\n' +
+        json.dumps({'pair_id': 'b', 'model_decision': 'PASS'}) + '\n'
+    )
+    batches = []
+    monkeypatch.setattr('experiments.pilot.translation_review_run.run_when_available',
+                        lambda batch, _: batches.append(batch[:]) or len(batch))
+    monkeypatch.setattr('sys.argv', ['runner', 'retry-errors', '--folder', str(tmp_path)])
+    main()
+    assert [row['pair_id'] for batch in batches for row in batch] == ['a']

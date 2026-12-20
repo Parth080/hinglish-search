@@ -122,7 +122,7 @@ def run_batch(batch, results_path):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('action', choices=('build', 'run'))
+    parser.add_argument('action', choices=('build', 'run', 'retry-errors'))
     parser.add_argument('--folder', type=Path, default=FOLDER)
     parser.add_argument('--kind', choices=('translation', 'retrieval'), default='translation')
     parser.add_argument('--max-batches', type=int, default=0, help='0 means no batch limit')
@@ -140,13 +140,21 @@ def main():
         raise ValueError('Translation model cannot judge a retrieval queue')
     if queue_sha256(args.folder / 'queue.jsonl') != manifest['queue_sha256']:
         raise ValueError('Translation queue changed since it was created')
-    results = args.folder / 'model-triage.jsonl'
+    initial_results = args.folder / 'model-triage.jsonl'
+    retry_ids = None
+    if args.action == 'retry-errors':
+        with initial_results.open(encoding='utf-8') as stream:
+            retry_ids = {r['pair_id'] for r in map(json.loads, stream)
+                         if r['model_decision'] == 'NOT_ASSESSED_MODEL_ERROR'}
+        results = args.folder / 'model-triage-retry.jsonl'
+    else:
+        results = initial_results
     complete = load_completed(results)
     batch, count, batches = [], 0, 0
     with (args.folder / 'queue.jsonl').open(encoding='utf-8') as stream:
         for line in stream:
             row = json.loads(line)
-            if row['pair_id'] in complete:
+            if row['pair_id'] in complete or (retry_ids is not None and row['pair_id'] not in retry_ids):
                 continue
             batch.append(row)
             if len(batch) < 4:
