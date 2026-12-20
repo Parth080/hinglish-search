@@ -69,3 +69,11 @@ def test_model_warning_holds_are_used(tmp_path):
         + "\n"
     )
     assert held_source_ids([{"source": "hinge", "source_id": "23"}], tmp_path) == ["23"]
+
+
+def test_qa_model_warning_holds_are_used(tmp_path):
+    (tmp_path / "qa-model-holds-v1.jsonl").write_text(
+        json.dumps({"source": "squad_train", "source_id": "24", "flags": ["model_flag_needs_review"]})
+        + "\n"
+    )
+    assert held_source_ids([{"source": "squad_train", "source_id": "24"}], tmp_path) == ["24"]

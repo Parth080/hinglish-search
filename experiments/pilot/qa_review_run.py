@@ -8,6 +8,7 @@ from pathlib import Path
 import httpx
 
 from experiments.pilot.qa_model_judge import judge
+from experiments.pilot.model_review_holds import write_snapshot
 from experiments.pilot.quality_sample import ROOT
 from experiments.pilot.translation_review_run import append_results, load_completed, queue_sha256
 
@@ -62,6 +63,14 @@ def main():
     else:
         output = initial
     done = load_completed(output)
+    def update_holds():
+        if args.folder.resolve() == FOLDER.resolve() and initial.exists():
+            write_snapshot(initial, ROOT / 'qa-model-holds-v1.jsonl',
+                           additional=(args.folder / 'model-triage-retry.jsonl',),
+                           decisions=frozenset({'NOT_RELEVANT', 'UNCERTAIN',
+                                                'NOT_ASSESSED_LENGTH', 'NOT_ASSESSED_MODEL_ERROR'}))
+
+    update_holds()
     count = 0
     with (args.folder / 'queue.jsonl').open(encoding='utf-8') as stream:
         for line in stream:
@@ -72,8 +81,11 @@ def main():
             count += 1
             if count % 10 == 0:
                 print('New pairs screened:', count, flush=True)
+            if count % 5000 == 0:
+                update_holds()
             if args.max_pairs and count >= args.max_pairs:
                 break
+    update_holds()
     print('New pairs screened:', count, '; all require independent review', flush=True)
 
 
