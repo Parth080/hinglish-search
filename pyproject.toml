@@ -1,0 +1,64 @@
+[project]
+name = "hinglish-search"
+version = "0.1.0"
+description = "A small, free search model for Roman-script Hinglish, with an open benchmark."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Parth Abhang" }]
+dependencies = [
+    "numpy>=1.26",
+    "pydantic>=2.6",
+    "pyyaml>=6.0",
+    "httpx>=0.27",
+    "beautifulsoup4>=4.12",
+    "lxml>=5.0",
+    "pypdf>=4.0",
+    "scikit-learn>=1.4",
+    "scipy>=1.12",
+    "rank-bm25>=0.2.2",
+    "tqdm>=4.66",
+    "typer>=0.12",
+]
+
+[project.optional-dependencies]
+ml = [
+    "torch>=2.3",
+    "transformers>=4.44",
+    "sentence-transformers>=3.3",
+    "accelerate>=0.33",
+    "datasets>=2.20",
+]
+# Pillow and torchvision are needed to load EmbeddingGemma 2, even text-only.
+vision-deps = ["pillow>=10.0", "torchvision>=0.20"]
+serve = [
+    "onnx>=1.16",
+    "onnxruntime>=1.18",
+    "tokenizers>=0.19",
+]
+# Cohere is left out on purpose: its terms forbid benchmarking. See docs/DECISIONS.md.
+api-baselines = ["openai>=1.40", "google-genai>=1.0"]
+demo = ["gradio>=4.40"]
+plots = ["matplotlib>=3.8"]
+annotator = ["fastapi>=0.110", "uvicorn>=0.29"]
+
+[project.scripts]
+hs = "hinglish_search.cli:app"
+
+[dependency-groups]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hinglish_search"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]

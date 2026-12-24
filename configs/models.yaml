@@ -1,0 +1,228 @@
+# Every system the benchmark scores. Read by hinglish_search.eval.specs.load_specs.
+#
+# Cohere is absent on purpose. Its SaaS Agreement forbids using the service "for the
+# purpose of benchmarking or conducting competitive analysis". Do not add it, and do
+# not put Cohere's MTEB numbers on the same chart. See docs/DECISIONS.md. A test fails
+# if any Cohere model appears here.
+#
+# Fields
+#   name             the system's name, also its result file name
+#   kind             bm25, dense, hybrid, translate, onnx, openai or google
+#   open_weight      true if the weights can be downloaded. API models are false.
+#                    Training may only learn from systems marked true.
+#   baseline         set false on a trained model, so the report never picks one of
+#                    our own models as the baseline to beat. Defaults to true.
+#   model            Hugging Face id, API model name, or a folder under models/
+#   revision         the commit whose card and config were read during research
+#   query_prompt     prepended to each query, exactly as written. Empty means none.
+#   document_prompt  prepended to each document, after doc_to_text. Empty means none.
+#   max_seq_length   the model's published limit. Set explicitly, because some
+#                    repositories do not carry one. Truncation is recorded per run.
+#   truncate_dim     shorten embeddings to this size. Leave out for the full size.
+#   pooling          build the model by hand with this pooling, for fill-mask models
+#   config_kwargs    passed to the model config
+#
+# Quoted strings below use double quotes, so \n is a real newline.
+
+# Keyword baselines. BM25 beat e5-small on another Hinglish benchmark.
+- name: bm25-word
+  kind: bm25
+  analyzer: word
+  open_weight: true
+
+- name: bm25-char
+  kind: bm25
+  analyzer: char
+  open_weight: true
+
+# Open embedding models.
+- name: multilingual-e5-small
+  kind: dense
+  model: intfloat/multilingual-e5-small
+  revision: 614241f622f53c4eeff9890bdc4f31cfecc418b3
+  query_prompt: "query: "
+  document_prompt: "passage: "
+  max_seq_length: 512
+  licence: MIT
+  open_weight: true
+
+- name: bge-m3
+  kind: dense
+  model: BAAI/bge-m3
+  revision: 5617a9f61b028005a4858fdac845db406aefb181
+  query_prompt: ""
+  document_prompt: ""
+  max_seq_length: 8192
+  licence: MIT
+  open_weight: true
+
+- name: paraphrase-multilingual-minilm-l12-v2
+  kind: dense
+  model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+  revision: e8f8c211226b894fcb81acc59f3b34ba3efd5f42
+  query_prompt: ""
+  document_prompt: ""
+  max_seq_length: 128
+  licence: Apache-2.0
+  open_weight: true
+
+# The prompt has no trailing space. That is how the model's own config writes it.
+- name: qwen3-embedding-0.6b
+  kind: dense
+  model: Qwen/Qwen3-Embedding-0.6B
+  revision: 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3
+  query_prompt: "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:"
+  document_prompt: ""
+  max_seq_length: 32768
+  licence: Apache-2.0
+  open_weight: true
+
+- name: bekko-embedding-v1-a25m
+  kind: dense
+  model: hotchpotch/bekko-embedding-v1-a25m
+  revision: 44f0b8af0f487acd0ccf1a7cb7ae7a29a6dfc09c
+  query_prompt: ""
+  document_prompt: ""
+  max_seq_length: 8192
+  licence: MIT
+  open_weight: true
+
+# Text-only load: the vision and audio towers are not built. Documents use
+# "title: none" with doc_to_text as the body, because a real title gave no gain in
+# the pilot and every system must index identical text. The 8192 limit comes from the
+# card, not the repository, so it must be set here.
+- name: embeddinggemma-2
+  kind: dense
+  model: google/embeddinggemma-2
+  revision: f9972ac22e696a105c482202646979e33e4b5a1e
+  query_prompt: "task: search result | query: "
+  document_prompt: "title: none | text: "
+  max_seq_length: 8192
+  config_kwargs:
+    vision_config: null
+    audio_config: null
+  licence: Apache-2.0
+  open_weight: true
+
+# An EmbeddingGemma 2 fine-tune with the same goal as this project. Kept in even if
+# it wins. Its card uses the SearchQuery prompt, which is the same text as above.
+- name: bharat-embed-270m-gemma2
+  kind: dense
+  model: eulogik/bharat-embed-270m-gemma2
+  revision: 88c165eef9655be4fe8373f9f40ee93b2f1632af
+  query_prompt: "task: search result | query: "
+  document_prompt: "title: none | text: "
+  max_seq_length: 8192
+  config_kwargs:
+    vision_config: null
+    audio_config: null
+  licence: Apache-2.0
+  open_weight: true
+
+# Co-finalist for the base model. Kept in even if it wins. It is loaded from stock
+# code on its general route, so the repository's custom code never runs (see
+# eval/geevec.py). Last-token pooling and the projection live in the converted model.
+# The repository has no LICENSE file, so its provenance check is still open.
+- name: geevec-embeddings-1.0-lite
+  kind: dense
+  model: geevec-ai/geevec-embeddings-1.0-lite
+  revision: 3c6073ded5dbe6eda5e8caed080400c61d5476b3
+  loader: geevec-plain
+  query_prompt: "Instruct: Given a question, retrieve passages that answer the question.\nQuery: "
+  document_prompt: ""
+  max_seq_length: 32768
+  licence: Apache-2.0 (tag only, no LICENSE file)
+  open_weight: true
+
+# A fill-mask model, not trained for retrieval, so it needs mean pooling.
+- name: hing-roberta-mixed
+  kind: dense
+  model: l3cube-pune/hing-roberta-mixed
+  revision: 52fe19a4ed4407d490bbbf49eaaec4e3c7d3503b
+  query_prompt: ""
+  document_prompt: ""
+  max_seq_length: 512
+  pooling: mean
+  licence: CC-BY-4.0
+  open_weight: true
+
+# No licence is declared. Evaluate it locally and never redistribute it.
+- name: hinglish-minilm
+  kind: dense
+  model: anuragwagh0/hinglish-minilm
+  revision: 31506f4455a308462edbe3717d7db486c942197d
+  query_prompt: ""
+  document_prompt: ""
+  max_seq_length: 512
+  licence: none declared
+  open_weight: true
+
+# Keyword and dense search together.
+- name: hybrid-bm25-char-embeddinggemma-2
+  kind: hybrid
+  first: bm25-char
+  second: embeddinggemma-2
+  open_weight: true
+
+# Off until translator_model names a model in a local Ollama server.
+- name: translate-then-embeddinggemma-2
+  kind: translate
+  inner: embeddinggemma-2
+  translator_model: null
+  open_weight: true
+
+# API models, for scoring only. Their rankings must never feed a distributed model.
+# OpenAI uses the same call for queries and documents.
+- name: text-embedding-3-large
+  kind: openai
+  model: text-embedding-3-large
+  query_prompt: ""
+  document_prompt: ""
+  open_weight: false
+
+- name: text-embedding-3-small
+  kind: openai
+  model: text-embedding-3-small
+  query_prompt: ""
+  document_prompt: ""
+  open_weight: false
+
+# Its limit is 2,048 input tokens, against 8,192 for gemini-embedding-2.
+- name: gemini-embedding-001
+  kind: google
+  model: gemini-embedding-001
+  query_prompt: ""
+  document_prompt: ""
+  query_task_type: RETRIEVAL_QUERY
+  document_task_type: RETRIEVAL_DOCUMENT
+  open_weight: false
+
+# This model refuses task_type, so the task goes in the prompts.
+- name: gemini-embedding-2
+  kind: google
+  model: gemini-embedding-2
+  query_prompt: "task: search result | query: "
+  document_prompt: "title: none | text: "
+  open_weight: false
+
+# Our models. baseline: false keeps them out of the "best baseline" pick.
+# eg2-hinglish-v1: EmbeddingGemma 2 fine-tuned on 7,504 Sarvam-M questions (Kaggle T4,
+# 2026-12-09, run record in runs/log.jsonl). Same prompts and length as its base.
+- name: eg2-hinglish-v1
+  kind: dense
+  model: models/eg2-hinglish-v1
+  query_prompt: "task: search result | query: "
+  document_prompt: "title: none | text: "
+  max_seq_length: 8192
+  open_weight: true
+  baseline: false
+
+# Additional multilingual control for the CPU comparison.
+- name: granite
+  kind: dense
+  model: ibm-granite/granite-embedding-107m-multilingual
+  revision: d6cffd338414d6a1c1f5decfad5fec62eebc90d5
+  query_prompt: ""
+  document_prompt: ""
+  max_seq_length: 512
+  open_weight: true

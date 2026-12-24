@@ -1,0 +1,3 @@
+en_query	cs_query	en_parse	cs_parse	domain
+Stop the song	Gaana  rok do!	[IN:STOP Stop the song ]	[IN:STOP Gaana rok do! ]	music
+pause the music please	GAANA ROK DO	[IN:PAUSE pause the music please ]	[IN:PAUSE GAANA ROK DO ]	music

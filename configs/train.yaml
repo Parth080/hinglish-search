@@ -1,0 +1,57 @@
+# Fine-tuning settings. A value comes from the pilots unless its comment says otherwise.
+# Pilot recipe: 10,640 short pairs, one epoch, 968 seconds on MPS (M5 Pro).
+# Unknown keys are errors. There is no precision setting: training is float32 only.
+
+run_name: eg2-hinglish-v1 # saved to models/<run_name>/; a name in use is refused
+
+# A spec name in configs/models.yaml. The choice between embeddinggemma-2 and geevec-lite
+# is a training decision, so it is made on dev after the freeze, never on test.
+base_model: embeddinggemma-2
+device: auto # CUDA, then MPS, then CPU
+
+epochs: 1 # the pilot's EmbeddingGemma 2 setting; each epoch is scored and the best is kept
+max_steps: null # set a number only for a timing or smoke run
+batch_size: 32
+# The first run ran out of memory at step 0 on a 48 GB Mac (it crashed the Mac) and on a
+# 16 GB Kaggle T4. GradCache encodes the batch 8 at a time: same loss, less memory.
+loss_mini_batch_size: 8
+learning_rate: 2.0e-5
+warmup_ratio: 0.1
+seed: 13
+logging_steps: 100
+
+# Not from the pilots. They trained at 96 tokens on short translation pairs, and FAQ
+# documents are longer. 256 is a judgment call, so time one epoch before trusting it.
+# This applies to training only. The model is scored and saved at the spec's max_seq_length,
+# the same length its baseline is scored at.
+# WARNING: until 2026-12-09 this setting had no effect on EmbeddingGemma 2 (its processor
+# ignored it; see src/hinglish_search/seqlen.py). Run eg2-hinglish-v1 trained on whole pages,
+# up to 950 tokens; 16% of its positives are over 256. A rerun now cuts at 256 and will differ.
+train_max_seq_length: 256
+
+selection_metric: mrr # MRR@10 is a headline metric; Recall@10 saturates near 1.0
+encode_batch_size: 16 # the benchmark's own value; a long document at 8192 tokens is heavy
+
+hard_negatives:
+  # Spec names. Open-weight only: prepare.py refuses anything else. The char analyzer is
+  # used because a Roman Hindi query often shares no whole word with any document.
+  # Keep the dense miner the same as base_model: its mistakes are the ones to train on.
+  miners: [bm25-char, embeddinggemma-2]
+  # Not from the pilots, which used no hard negatives. One extra document per row costs
+  # a third more text per step.
+  per_query: 1
+  depth: 50
+
+nan_check:
+  every_steps: 25
+  sample_size: 16 # queries and documents, each
+
+regression:
+  # Not from the pilots, and a judgment call. A pilot's Roman-only training cost its Hindi
+  # check 0.018, and a drop that size should be flagged. Revisit once real runs exist.
+  tolerance: 0.01
+  nanobeir_datasets: null # null means all 13
+  # NanoBEIR texts are cut to this many tokens, for base and tuned alike. At the full
+  # 8192 the longest documents ran a 16 GB T4 out of memory (Kaggle runs 2 and 3).
+  # 512 is the length most published NanoBEIR/MTEB numbers use.
+  english_max_length: 512

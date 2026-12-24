@@ -1,0 +1,23 @@
+{
+  "top_k": 3,
+  "threads": 2,
+  "panels": [
+    {
+      "id": "model",
+      "label": "Hinglish Search (fine-tuned v1)",
+      "no_match_threshold": 0.609,
+      "calibrated_on": null
+    },
+    {
+      "id": "baseline",
+      "label": "EmbeddingGemma 2, not fine-tuned",
+      "no_match_threshold": 0.768,
+      "calibrated_on": null
+    }
+  ],
+  "not_covered": [
+    "telecom",
+    "e-commerce"
+  ],
+  "examples": []
+}

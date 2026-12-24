@@ -1,0 +1,69 @@
+# Reproducible outputs and private research data
+/data/
+/models/
+/runs/
+/results/
+/kaggle_upload/
+/artifacts/
+/checkpoints/
+/wandb/
+/logs/
+*.onnx
+*.onnx.data
+*.safetensors
+*.pt
+*.pth
+*.npy
+*.npz
+*.bin
+*.zip
+*.tar*
+*.parquet
+*.log
+*.sqlite*
+*.jsonl
+!tests/fixtures/**/*.jsonl
+
+# Local credentials, notes and editors
+.env*
+*.pem
+*.key
+kaggle.json
+credentials*.json
+secrets*
+codex-session*
+to-do.txt
+.DS_Store
+.idea/
+.vscode/
+.codex/
+.agents/
+.aws/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.coverage*
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Offline writer exports, including browser-numbered copies
+hinglish-submission*.json
+
+# Local evaluation dependency, maintained in its own repository
+/code-mixed-search-benchmark/
+
+# Local-only working notes
+/docs/experiments/0[6-9]-*.md
+/docs/experiments/1[0-6]-*.md
+
+# Private, unfinished working material
+/internal_qa/

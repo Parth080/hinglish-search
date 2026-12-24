@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hinglish Search test set</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f7f6f2; --card: #ffffff; --ink: #1d1d1b; --muted: #63635b; --line: #d8d6cc;
+    --accent: #0b6e4f; --accent-ink: #ffffff; --warn: #a13a0c;
+    --grade-0: #8a8a80; --grade-1: #c98a12; --grade-2: #0b6e4f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161614; --card: #20201d; --ink: #ecebe4; --muted: #a5a49a; --line: #38382f;
+      --accent: #5cc8a1; --accent-ink: #10231c; --warn: #f59e6c;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif;
+  }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem;
+    padding: .5rem .75rem; background: var(--card); border-bottom: 1px solid var(--line);
+  }
+  header strong { margin-right: auto; }
+  main { max-width: 42rem; margin: 0 auto; padding: .75rem; }
+  h1, h2, h3 { line-height: 1.25; margin: 0 0 .5rem; }
+  h1 { font-size: 1.1rem; }
+  h2 { font-size: 1.1rem; }
+  h3 { font-size: .95rem; }
+  p { margin: 0 0 .5rem; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: .5rem;
+    padding: .75rem; margin-bottom: .75rem;
+  }
+  .muted { color: var(--muted); font-size: .9rem; }
+  .eyebrow { color: var(--muted); font-size: .85rem; margin-bottom: .15rem; }
+  .prompt { font-size: 1.2rem; font-weight: 600; }
+  .query-text { font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; margin: 0; }
+  .rule {
+    border-left: 4px solid var(--accent); padding: .25rem .75rem; margin-bottom: .75rem;
+    font-size: .95rem;
+  }
+  .notice {
+    border-left: 4px solid var(--warn); background: var(--card); padding: .5rem .75rem;
+    margin-bottom: .75rem;
+  }
+  .error { color: var(--warn); margin: .5rem 0 0; }
+  .error:empty { display: none; }
+  label { display: block; margin-bottom: .5rem; }
+  label.tick { display: flex; gap: .5rem; align-items: flex-start; }
+  input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; flex: none; margin-top: .15rem; }
+  input[type="text"], input[type="search"], textarea {
+    width: 100%; font: inherit; font-size: 1.125rem; color: inherit; background: var(--bg);
+    border: 1px solid var(--line); border-radius: .4rem; padding: .5rem .6rem;
+  }
+  textarea { resize: vertical; min-height: 4.5rem; }
+  button {
+    font: inherit; min-height: 2.75rem; padding: .25rem .75rem; cursor: pointer; color: inherit;
+    background: var(--card); border: 1px solid var(--line); border-radius: .4rem;
+  }
+  button.main { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+  .tab[aria-current="page"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .who { font-size: .9rem; color: var(--muted); }
+  .link { border: none; background: none; min-height: auto; padding: 0; text-decoration: underline; color: inherit; }
+  .row { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+  kbd {
+    font: inherit; font-size: .8em; border: 1px solid currentColor; border-radius: .25rem;
+    padding: 0 .3em; opacity: .75;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0; }
+  .chip { display: flex; gap: .4rem; align-items: center; text-align: left; }
+  .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .fixed-tag {
+    font-size: .85rem; color: var(--muted); border: 1px dashed var(--line);
+    border-radius: .4rem; padding: .1rem .5rem;
+  }
+  ul.plain { list-style: none; margin: 0; padding: 0; }
+  .mine-row { display: flex; gap: .5rem; align-items: center; padding: .25rem 0; border-top: 1px solid var(--line); }
+  .mine-row span { flex: 1; overflow-wrap: anywhere; }
+  .bar-row { display: grid; grid-template-columns: 7.5rem 1fr 5rem; gap: .5rem; align-items: center; font-size: .9rem; }
+  .bar-row > :last-child { white-space: nowrap; }
+  .bar-row > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar { height: .6rem; background: var(--bg); border: 1px solid var(--line); border-radius: .3rem; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--accent); }
+  .over > .bar > div { background: var(--warn); }
+  .doc-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
+  .dots { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .5rem; }
+  .dot {
+    width: 1.5rem; height: 1.5rem; min-height: 0; padding: 0; font-size: .75rem;
+    border-radius: 50%; background: var(--card);
+  }
+  .dot[data-grade="0"] { background: var(--grade-0); color: #fff; }
+  .dot[data-grade="1"] { background: var(--grade-1); color: #fff; }
+  .dot[data-grade="2"] { background: var(--grade-2); color: #fff; }
+  .dot[aria-current="true"] { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .grades {
+    position: sticky; bottom: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem;
+    padding: .5rem 0; background: var(--bg);
+  }
+  .grades button { min-height: 3.25rem; line-height: 1.2; }
+  .grades button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .result { width: 100%; text-align: left; margin-bottom: .4rem; padding: .4rem .6rem; }
+  .result small { display: block; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hints { margin: 0 0 .25rem; padding-left: 1.25rem; }
+  .hints li { margin-bottom: .15rem; }
+  .guide summary { cursor: pointer; }
+  .guide h3 { margin-top: .75rem; }
+  .guide ol, .guide ul { margin: 0 0 .5rem; padding-left: 1.25rem; }
+  .guide li { margin-bottom: .25rem; }
+  #toast {
+    position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 10;
+    display: flex; gap: .75rem; align-items: center; max-width: calc(100vw - 1.5rem);
+    background: var(--ink); color: var(--bg); padding: .5rem .75rem; border-radius: .4rem;
+  }
+  #toast.bad { background: var(--warn); color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <strong>Hinglish Search test set</strong>
+  <nav class="row" style="margin:0" aria-label="Mode">
+    <button type="button" class="tab" id="tab-write">Write</button>
+    <button type="button" class="tab" id="tab-judge">Judge</button>
+  </nav>
+  <span class="who" id="who" hidden><span id="who-name"></span>
+    <button type="button" class="link" id="sign-out">change</button></span>
+</header>
+
+<main>
+  <p class="notice" id="closed" hidden></p>
+
+  <form class="card" id="sign-in" hidden>
+    <h1>Who is this?</h1>
+    <label>Pick a pseudonym: one made-up word, not your real name. Use the same one every time.
+      <input type="text" id="pseudonym" autocomplete="off" autocapitalize="none" spellcheck="false">
+    </label>
+    <label class="tick"><input type="checkbox" id="grant">
+      <span>This is my own work, and I license what I write and judge here under CC BY 4.0,
+        credited to this pseudonym, so the project can publish it.</span>
+    </label>
+    <fieldset id="pass-choice" class="row" style="border:0;padding:0" hidden>
+      <legend class="muted">Which pass?</legend>
+      <label class="tick"><input type="radio" name="pass" value="first" checked> <span>Main judging</span></label>
+      <label class="tick"><input type="radio" name="pass" value="second"> <span>Second judge sample</span></label>
+    </fieldset>
+    <button class="main">Start</button>
+    <p class="error" id="sign-error"></p>
+  </form>
+
+  <section id="write" hidden>
+    <details class="card guide" open>
+      <summary><strong>How this works (read once, then click here to hide)</strong></summary>
+      <h3>What this is for</h3>
+      <p>We are building a test that checks whether search engines understand the way people in
+        India really type: Hindi and English mixed, in English letters, with typos. Your
+        questions become that test. Later, search systems will try to find the right help page
+        for each question you write.</p>
+      <h3>What to do</h3>
+      <ol>
+        <li><strong>Read the situation</strong> in bold below. It is only a nudge, not a question to copy.</li>
+        <li><strong>Remember a real time</strong> when you, your family or a friend had a problem
+          like that. If nothing comes to mind, press <em>Another prompt</em>.</li>
+        <li><strong>Imagine you are on your phone</strong>, about to type it into Google or a
+          company's help chat to sort it out. Type exactly what you would have typed that day.</li>
+        <li>Press <em>Next</em>, tap the tags that fit, then press <em>Save</em>.</li>
+        <li>Got another real need for the same situation? Press <em>Save, same situation</em>
+          (Shift+Enter) instead, and the situation stays on screen for your next question.</li>
+        <li>Short sessions of 15 to 20 minutes work best.</li>
+      </ol>
+      <p class="muted">How to think about it: the situation says "your mobile bill is giving
+        you trouble". You remember being charged for a pack you never asked for. So you type
+        what you would have searched to get that money back.</p>
+      <h3>Do</h3>
+      <ul>
+        <li>Type the way you normally do: your usual mix of Hindi and English, in English letters.
+          Hindi script only if you really type that way sometimes.</li>
+        <li>Keep your typos and shortcuts. Do not go back and fix them.</li>
+        <li>Short or long is fine. Write whatever you would really type.</li>
+        <li>Questions about your own case are fine, even if no page could answer them.</li>
+        <li>Your own idea is welcome too: write it and tick <em>My own need, not this prompt</em>.</li>
+      </ul>
+      <h3>Don't</h3>
+      <ul>
+        <li>Do not use ChatGPT or any other AI, and do not paste text from anywhere.</li>
+        <li>Do not look up the answer or read any website first.</li>
+        <li>Do not try to sound "Hinglish" or add typos on purpose. Just be yourself.</li>
+        <li>Do not write the same question several ways. One question per real need.</li>
+        <li>Do not put in real phone, account, PAN or Aadhaar numbers, or an email. These
+          questions will be published.</li>
+      </ul>
+    </details>
+    <div class="card">
+      <p class="eyebrow">Your situation (remember a real time like this, or take another prompt):</p>
+      <p class="prompt" id="prompt"></p>
+      <div id="hints-box" hidden>
+        <p class="eyebrow">It could be something like:</p>
+        <ul class="hints" id="hints"></ul>
+        <p class="muted">...or anything else like this that really happened to you or someone you know.</p>
+      </div>
+      <div class="row"><button type="button" id="next-prompt">Another prompt <kbd>Esc</kbd></button></div>
+      <!-- Spellcheck stays off: red underlines push people to clean up the very
+           spellings this set exists to capture. There is no placeholder, because
+           a sample query would become the style everyone copies. -->
+      <textarea id="query" rows="2" spellcheck="false" autocomplete="off" aria-label="Your query"></textarea>
+      <div id="text-step" class="row">
+        <button type="button" class="main" id="to-tags">Next <kbd>Enter</kbd></button>
+      </div>
+      <div id="tag-step" hidden>
+        <p class="muted">Tap what fits, or press its number. Then save.</p>
+        <div class="chips" id="auto-tags"></div>
+        <div class="chips" id="tag-list"></div>
+        <div class="row">
+          <button type="button" class="main" id="save">Save, next situation <kbd>Enter</kbd></button>
+          <button type="button" id="save-stay">Save, same situation <kbd>Shift+Enter</kbd></button>
+          <button type="button" id="back">Back <kbd>Esc</kbd></button>
+        </div>
+      </div>
+      <p class="error" id="write-error"></p>
+    </div>
+    <div class="card" id="mine-card" hidden>
+      <h3>Your last queries</h3>
+      <ul class="plain" id="mine"></ul>
+    </div>
+    <div class="card">
+      <h3>Progress</h3>
+      <p class="muted" id="total-line"></p>
+      <div id="writers"></div>
+      <p class="muted" id="writer-note"></p>
+      <h3 style="margin-top:.75rem">By tag</h3>
+      <div id="tags"></div>
+    </div>
+    <details class="card">
+      <summary>Import a Google Form CSV</summary>
+      <p class="muted">The file needs a query column and a writer column. Importing the same file
+        twice is safe.</p>
+      <input type="file" id="csv-file" accept=".csv,text/csv" aria-label="CSV file">
+      <label class="tick" style="margin-top:.5rem"><input type="checkbox" id="grants-held">
+        <span>I hold a written CC BY 4.0 grant from every writer in this file.</span></label>
+      <div class="row"><button type="button" id="csv-import">Import</button></div>
+      <pre class="muted" id="csv-result" style="white-space:pre-wrap"></pre>
+    </details>
+  </section>
+
+  <section id="judge" hidden>
+    <div class="rule">
+      <p><strong>Judge the answer, not the topic.</strong> A page on the same subject is not enough.
+        Give 2 only if the person who typed this could stop reading here.</p>
+      <p class="muted" style="margin:0">If they ask about their own case, a page that says how to
+        check it counts as an answer.</p>
+    </div>
+    <div class="card" id="judge-done" hidden></div>
+    <div id="judge-work" hidden>
+      <div class="card">
+        <p class="eyebrow" id="judge-count"></p>
+        <p class="query-text" id="judge-query"></p>
+      </div>
+      <div class="dots" id="dots" role="group" aria-label="Documents for this query"></div>
+      <p class="notice" id="need-answer" hidden>Every document got 0, so this query has no answer
+        yet. Search below for one, or mark it as having none.</p>
+      <article class="card">
+        <p class="eyebrow" id="doc-position"></p>
+        <h2 id="doc-title"></h2>
+        <div class="doc-text" id="doc-text"></div>
+      </article>
+      <div class="grades">
+        <button type="button" data-grade="0"><kbd>0</kbd> Does not answer</button>
+        <button type="button" data-grade="1"><kbd>1</kbd> Partly helps</button>
+        <button type="button" data-grade="2"><kbd>2</kbd> Answers</button>
+      </div>
+      <div class="row">
+        <button type="button" id="prev-doc">Back <kbd>&larr;</kbd></button>
+        <button type="button" id="next-doc">Next <kbd>&rarr;</kbd></button>
+        <button type="button" id="prev-query">Last query <kbd>p</kbd></button>
+        <button type="button" id="no-answer">No answer in the corpus <kbd>n</kbd></button>
+      </div>
+      <form id="search-form" class="card">
+        <label class="muted">Did the pool miss an answer? Search all documents. <kbd>/</kbd>
+          <input type="search" id="search" autocomplete="off" spellcheck="false">
+        </label>
+        <button>Search</button>
+        <div id="results" style="margin-top:.5rem"></div>
+      </form>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+const POLL_MS = 10000;
+const PASS_KEY = 'hinglish.pass';
+const PERSON_KEY = 'hinglish.person';
+
+// Session storage, not local storage: on a shared machine the next friend must not
+// inherit the last person's pseudonym and write under it.
+const app = {
+  stage: null,
+  poolReady: false,
+  view: null,
+  person: sessionStorage.getItem(PERSON_KEY),
+  pass: sessionStorage.getItem(PASS_KEY) || 'first',
+};
+const writer = { topics: [], index: 0, labels: {}, autoTags: [], ticked: new Set(), own: false, editing: null, step: 'text', mine: [], saving: false };
+const judge = { query: null, docs: [], index: 0, counts: null, history: [], busy: false };
+
+async function api(path, { method = 'GET', body } = {}) {
+  const init = { method, headers: {} };
+  if (body !== undefined) {
+    init.headers['Content-Type'] = 'application/json';
+    init.body = JSON.stringify(body);
+  }
+  const response = await fetch(path, init).catch(() => {
+    throw new Error('The server is not answering. Is it still running?');
+  });
+  const data = response.status === 204 ? null : await response.json().catch(() => null);
+  if (!response.ok) {
+    const detail = data && typeof data.detail === 'string' ? data.detail : 'That did not work. Please try again.';
+    throw new Error(detail);
+  }
+  return data;
+}
+
+// Every piece of text below goes through textContent. Documents come from the web
+// and queries come from a CSV, so none of it may ever be parsed as HTML.
+function make(tag, { text, className, attrs = {}, onClick } = {}, ...children) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
+  if (onClick) node.addEventListener('click', onClick);
+  node.append(...children);
+  return node;
+}
+
+let toastTimer = null;
+function toast(message, { bad = false, action = null } = {}) {
+  const box = $('toast');
+  box.replaceChildren(make('span', { text: message }));
+  if (action) box.append(make('button', { text: action.label, onClick: action.run }));
+  box.className = bad ? 'bad' : '';
+  box.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { box.hidden = true; }, action ? 8000 : 2500);
+}
+
+async function attempt(work) {
+  try {
+    return await work();
+  } catch (error) {
+    toast(error.message, { bad: true });
+    return undefined;
+  }
+}
+
+/* ---------- Views ---------- */
+
+function closedMessage(view) {
+  if (view === 'write' && app.stage !== 'writing') return 'The queries are frozen, so writing is closed.';
+  if (view === 'judge' && app.stage === 'writing') return 'Judging opens after the query freeze. Documents stay hidden until then.';
+  if (view === 'judge' && app.stage === 'judgments_frozen') return 'The judgments are frozen, so judging is closed.';
+  if (view === 'judge' && !app.poolReady) return 'The documents are not pooled yet, so there is nothing to judge.';
+  return null;
+}
+
+async function showView(view) {
+  app.view = view;
+  $('tab-write').toggleAttribute('aria-current', false);
+  $('tab-judge').toggleAttribute('aria-current', false);
+  $(`tab-${view}`).setAttribute('aria-current', 'page');
+  const closed = closedMessage(view);
+  $('closed').textContent = closed || '';
+  $('closed').hidden = !closed;
+  const signedIn = Boolean(app.person);
+  $('sign-in').hidden = Boolean(closed) || signedIn;
+  $('pass-choice').hidden = view !== 'judge';
+  $('who').hidden = !signedIn;
+  $('who-name').textContent = signedIn ? `${app.person}${view === 'judge' && app.pass === 'second' ? ' (second judge)' : ''}` : '';
+  $('write').hidden = !(view === 'write' && !closed && signedIn);
+  $('judge').hidden = !(view === 'judge' && !closed && signedIn);
+  if (closed) return;
+  if (!signedIn) {
+    $('pseudonym').focus();
+  } else if (view === 'write') {
+    await startWriting();
+  } else {
+    await loadNext();
+  }
+}
+
+async function refreshState() {
+  const state = await api('/api/state');
+  const changed = state.stage !== app.stage || state.pool_ready !== app.poolReady;
+  app.stage = state.stage;
+  app.poolReady = state.pool_ready;
+  return changed;
+}
+
+async function signIn(event) {
+  event.preventDefault();
+  $('sign-error').textContent = '';
+  try {
+    const result = await api('/api/people', { method: 'POST', body: { pseudonym: $('pseudonym').value, grant: $('grant').checked } });
+    app.person = result.pseudonym;
+    app.pass = document.querySelector('input[name="pass"]:checked').value;
+    sessionStorage.setItem(PERSON_KEY, app.person);
+    sessionStorage.setItem(PASS_KEY, app.pass);
+    await showView(app.view);
+  } catch (error) {
+    $('sign-error').textContent = error.message;
+  }
+}
+
+function signOut() {
+  app.person = null;
+  sessionStorage.removeItem(PERSON_KEY);
+  $('pseudonym').value = '';
+  $('grant').checked = false;
+  judge.history = [];
+  showView(app.view);
+}
+
+/* ---------- Write mode ---------- */
+
+async function startWriting() {
+  const setup = await api(`/api/write/setup?writer=${encodeURIComponent(app.person)}`);
+  writer.topics = setup.topics;
+  writer.index = setup.start;
+  writer.labels = setup.tags;
+  resetWriting();
+  showPrompt();
+  await refreshWriting();
+}
+
+function currentTopic() {
+  return writer.topics[writer.index % writer.topics.length];
+}
+
+function showPrompt() {
+  const topic = currentTopic();
+  $('prompt').textContent = topic.prompt;
+  const hints = topic.hints || [];
+  $('hints').replaceChildren(...hints.map((hint) => make('li', { text: hint })));
+  $('hints-box').hidden = hints.length === 0;
+}
+
+function nextPrompt() {
+  writer.index += 1;
+  showPrompt();
+  $('query').focus();
+}
+
+function resetWriting() {
+  writer.step = 'text';
+  writer.ticked = new Set();
+  writer.own = false;
+  writer.editing = null;
+  $('query').value = '';
+  $('write-error').textContent = '';
+  showStep();
+  $('query').focus();
+}
+
+function showStep() {
+  const tagging = writer.step === 'tags';
+  $('tag-step').hidden = !tagging;
+  $('text-step').hidden = tagging;
+  $('next-prompt').hidden = tagging || Boolean(writer.editing);
+  $('save-stay').hidden = Boolean(writer.editing);
+  $('query').readOnly = tagging;
+}
+
+function renderTagChoices() {
+  $('auto-tags').replaceChildren(...writer.autoTags.map((tag) => make('span', { className: 'fixed-tag', text: `${tag.replace('_', ' ')} (set for you)` })));
+  const entries = Object.entries(writer.labels);
+  const chips = entries.map(([tag, label], position) => {
+    const pressed = String(writer.ticked.has(tag));
+    return make('button', {
+      className: 'chip',
+      attrs: { type: 'button', 'aria-pressed': pressed },
+      onClick: () => toggleTag(tag),
+    }, make('kbd', { text: String(position + 1) }), make('span', { text: label }));
+  });
+  if (!writer.editing) {
+    chips.push(make('button', {
+      className: 'chip',
+      attrs: { type: 'button', 'aria-pressed': String(writer.own) },
+      onClick: toggleOwn,
+    }, make('kbd', { text: '0' }), make('span', { text: 'My own need, not this prompt' })));
+  }
+  $('tag-list').replaceChildren(...chips);
+}
+
+function toggleTag(tag) {
+  if (writer.ticked.has(tag)) writer.ticked.delete(tag); else writer.ticked.add(tag);
+  renderTagChoices();
+}
+
+function toggleOwn() {
+  writer.own = !writer.own;
+  renderTagChoices();
+}
+
+async function toTagStep() {
+  $('write-error').textContent = '';
+  try {
+    const result = await api('/api/write/check', { method: 'POST', body: { text: $('query').value, query_id: writer.editing } });
+    writer.step = 'tags';
+    writer.autoTags = result.auto_tags;
+    renderTagChoices();
+    showStep();
+    document.activeElement.blur();
+  } catch (error) {
+    $('write-error').textContent = error.message;
+  }
+}
+
+function backToText() {
+  writer.step = 'text';
+  showStep();
+  $('query').focus();
+}
+
+async function saveQuery(stay = false) {
+  // A second Enter while saving would otherwise come back as a false duplicate.
+  if (writer.saving) return;
+  writer.saving = true;
+  $('write-error').textContent = '';
+  const body = { writer: app.person, text: $('query').value, tags: [...writer.ticked] };
+  try {
+    if (writer.editing) {
+      await api(`/api/write/queries/${writer.editing}`, { method: 'PUT', body });
+    } else {
+      const topicId = writer.own ? null : currentTopic().topic_id;
+      await api('/api/write/queries', { method: 'POST', body: { ...body, topic_id: topicId } });
+      if (!stay) writer.index += 1;
+    }
+  } catch (error) {
+    $('write-error').textContent = error.message;
+    return;
+  } finally {
+    writer.saving = false;
+  }
+  toast('Saved.');
+  resetWriting();
+  showPrompt();
+  await refreshWriting();
+}
+
+function startEdit(query) {
+  resetWriting();
+  writer.editing = query.query_id;
+  writer.ticked = new Set(query.tags.filter((tag) => tag in writer.labels));
+  $('query').value = query.text;
+  showStep();
+  $('query').focus();
+}
+
+async function removeQuery(query) {
+  await attempt(async () => {
+    await api(`/api/write/queries/${query.query_id}?writer=${encodeURIComponent(app.person)}`, { method: 'DELETE' });
+    toast('Deleted.');
+    await refreshWriting();
+  });
+}
+
+function renderMine() {
+  const latest = writer.mine.slice(-5).reverse();
+  $('mine-card').hidden = latest.length === 0;
+  $('mine').replaceChildren(...latest.map((query) => make('li', { className: 'mine-row' },
+    make('span', { text: query.text }),
+    make('button', { text: 'Edit', attrs: { type: 'button' }, onClick: () => startEdit(query) }),
+    make('button', { text: 'Delete', attrs: { type: 'button' }, onClick: () => removeQuery(query) }))));
+}
+
+function barRow(label, value, scale, count, over = false) {
+  const fill = make('div', { attrs: { style: `width:${Math.min(100, (value / scale) * 100)}%` } });
+  return make('div', { className: `bar-row${over ? ' over' : ''}` },
+    make('span', { text: label }), make('div', { className: 'bar' }, fill), make('span', { text: count }));
+}
+
+function renderProgress(data) {
+  $('total-line').textContent = `${data.total} of ${data.target} queries`;
+  $('writers').replaceChildren(...data.writers.map((row) => barRow(
+    row.writer, row.share, 1, `${row.queries} · ${Math.round(row.share * 100)}%`, row.share > data.max_writer_share)));
+  const needed = data.min_writers - data.writers.length;
+  const top = data.writers[0];
+  const notes = [];
+  if (needed > 0) notes.push(`Needs ${needed} more writer${needed > 1 ? 's' : ''}.`);
+  if (top && top.share > data.max_writer_share) notes.push(`Nobody should pass ${Math.round(data.max_writer_share * 100)}%.`);
+  $('writer-note').textContent = notes.join(' ');
+  const biggest = Math.max(1, ...Object.values(data.tags));
+  $('tags').replaceChildren(...Object.entries(data.tags).map(([tag, count]) => barRow(tag.replace('_', ' '), count, biggest, String(count))));
+}
+
+async function refreshWriting() {
+  const [mine, progress] = await Promise.all([
+    api(`/api/write/mine?writer=${encodeURIComponent(app.person)}`),
+    api('/api/write/progress'),
+  ]);
+  writer.mine = mine;
+  renderMine();
+  renderProgress(progress);
+}
+
+async function importCsv() {
+  const file = $('csv-file').files[0];
+  if (!file) { toast('Choose a file first.', { bad: true }); return; }
+  await attempt(async () => {
+    const content = await file.text();
+    const report = await api('/api/write/import', { method: 'POST', body: { content, grants_held: $('grants-held').checked } });
+    $('csv-result').textContent = report.summary;
+    await refreshWriting();
+  });
+}
+
+/* ---------- Judge mode ---------- */
+
+function judgeUrl(path) {
+  return `${path}?judge=${encodeURIComponent(app.person)}&mode=${app.pass}`;
+}
+
+async function loadNext() {
+  await attempt(async () => showQuery(await api(judgeUrl('/api/judge/next'))));
+}
+
+function showQuery(data) {
+  judge.query = data.query;
+  judge.counts = data.counts;
+  const finished = !data.query;
+  $('judge-done').hidden = !finished;
+  $('judge-work').hidden = finished;
+  if (finished) {
+    $('judge-done').textContent = app.pass === 'second'
+      ? 'Nothing is left for you in the second judge sample. Thank you.'
+      : 'Every query is judged. Thank you.';
+    return;
+  }
+  judge.docs = data.query.docs;
+  const firstOpen = judge.docs.findIndex((doc) => doc.grade === null);
+  judge.index = Math.max(0, firstOpen);
+  $('results').replaceChildren();
+  $('search').value = '';
+  renderJudge();
+}
+
+function renderDots() {
+  $('dots').replaceChildren(...judge.docs.map((doc, position) => make('button', {
+    className: 'dot',
+    text: doc.grade === null ? '' : String(doc.grade),
+    attrs: {
+      type: 'button',
+      'aria-label': `Document ${position + 1}${doc.grade === null ? ', not judged' : `, graded ${doc.grade}`}`,
+      'aria-current': String(position === judge.index),
+      ...(doc.grade === null ? {} : { 'data-grade': String(doc.grade) }),
+    },
+    onClick: () => { judge.index = position; renderJudge(); },
+  })));
+}
+
+function renderJudge() {
+  const doc = judge.docs[judge.index];
+  const firstPass = app.pass === 'first';
+  $('judge-count').textContent = `${judge.counts.done} of ${judge.counts.total} queries done`;
+  $('judge-query').textContent = judge.query.text;
+  $('doc-position').textContent = doc ? `Document ${judge.index + 1} of ${judge.docs.length}` : 'No documents';
+  $('doc-title').textContent = doc ? doc.title : '';
+  $('doc-text').textContent = doc ? doc.text : '';
+  document.querySelectorAll('.grades button').forEach((button) => {
+    button.setAttribute('aria-pressed', String(Boolean(doc) && doc.grade === Number(button.dataset.grade)));
+  });
+  renderDots();
+  $('need-answer').hidden = !(firstPass && judge.query.status === 'needs_answer');
+  $('no-answer').hidden = !firstPass;
+  $('search-form').hidden = !firstPass;
+  $('prev-query').disabled = judge.history.length === 0;
+}
+
+function moveAfterGrade() {
+  const later = judge.docs.findIndex((doc, position) => position > judge.index && doc.grade === null);
+  const open = later >= 0 ? later : judge.docs.findIndex((doc) => doc.grade === null);
+  if (open >= 0) {
+    judge.index = open;
+    renderJudge();
+    window.scrollTo(0, 0);
+  } else if (app.pass === 'second' || judge.query.status === 'done') {
+    judge.history.push(judge.query.query_id);
+    window.scrollTo(0, 0);
+    loadNext();
+  } else {
+    // Focus stays on the page, not the search box, so that n and / work straight away.
+    renderJudge();
+  }
+}
+
+async function grade(value) {
+  const doc = judge.docs[judge.index];
+  if (judge.busy || !doc) return;
+  judge.busy = true;
+  await attempt(async () => {
+    const result = await api('/api/judge/judgments', {
+      method: 'POST',
+      body: { judge: app.person, query_id: judge.query.query_id, doc_id: doc.doc_id, relevance: value, mode: app.pass },
+    });
+    doc.grade = value;
+    judge.query.status = result.status;
+    judge.counts = result.counts;
+    moveAfterGrade();
+  });
+  judge.busy = false;
+}
+
+function stepDoc(offset) {
+  const target = judge.index + offset;
+  if (target >= 0 && target < judge.docs.length) {
+    judge.index = target;
+    renderJudge();
+    window.scrollTo(0, 0);
+  }
+}
+
+async function previousQuery() {
+  const queryId = judge.history.pop();
+  if (!queryId) return;
+  await attempt(async () => showQuery(await api(judgeUrl(`/api/judge/queries/${queryId}`))));
+}
+
+async function restore(queryId) {
+  await attempt(async () => {
+    await api('/api/judge/restore', { method: 'POST', body: { judge: app.person, query_id: queryId } });
+    toast('Restored.');
+    showQuery(await api(judgeUrl(`/api/judge/queries/${queryId}`)));
+  });
+}
+
+async function noAnswer() {
+  const queryId = judge.query.query_id;
+  await attempt(async () => {
+    await api('/api/judge/no-answer', { method: 'POST', body: { judge: app.person, query_id: queryId } });
+    toast('Marked as having no answer.', { action: { label: 'Undo', run: () => restore(queryId) } });
+    await loadNext();
+  });
+}
+
+function pickResult(found) {
+  let position = judge.docs.findIndex((doc) => doc.doc_id === found.doc_id);
+  if (position < 0) {
+    judge.docs.push(found);
+    position = judge.docs.length - 1;
+  }
+  judge.index = position;
+  renderJudge();
+  document.activeElement.blur();
+  window.scrollTo(0, 0);
+}
+
+async function search(event) {
+  event.preventDefault();
+  await attempt(async () => {
+    const results = await api(`/api/judge/search?text=${encodeURIComponent($('search').value)}`);
+    const buttons = results.map((doc) => make('button', {
+      className: 'result',
+      attrs: { type: 'button' },
+      onClick: () => pickResult(doc),
+    }, make('span', { text: doc.title }), make('small', { text: doc.text })));
+    $('results').replaceChildren(...(buttons.length ? buttons : [make('p', { className: 'muted', text: 'No document has those words.' })]));
+    if (buttons.length) buttons[0].focus();
+  });
+}
+
+/* ---------- Keys ---------- */
+
+function onWriteKey(event) {
+  if (writer.step !== 'tags') return;
+  const entries = Object.keys(writer.labels);
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    saveQuery(event.shiftKey);
+  } else if (event.key === 'Escape') {
+    backToText();
+  } else if (event.key === '0' && !writer.editing) {
+    toggleOwn();
+  } else if (/^[1-9]$/.test(event.key) && Number(event.key) <= entries.length) {
+    toggleTag(entries[Number(event.key) - 1]);
+  }
+}
+
+function onJudgeKey(event) {
+  if (!judge.query) return;
+  const firstPass = app.pass === 'first';
+  if (['0', '1', '2'].includes(event.key)) grade(Number(event.key));
+  else if (event.key === 'ArrowRight') stepDoc(1);
+  else if (event.key === 'ArrowLeft') stepDoc(-1);
+  else if (event.key === 'p') previousQuery();
+  else if (event.key === 'n' && firstPass) noAnswer();
+  else if (event.key === '/' && firstPass) { event.preventDefault(); $('search').focus(); }
+}
+
+document.addEventListener('keydown', (event) => {
+  if (event.isComposing || event.metaKey || event.ctrlKey || event.altKey) return;
+  const inField = ['INPUT', 'TEXTAREA'].includes(event.target.tagName) && !event.target.readOnly;
+  if (app.view === 'judge' && !$('judge').hidden) {
+    if (event.key === 'Escape' && inField) event.target.blur();
+    else if (!inField) onJudgeKey(event);
+  } else if (app.view === 'write' && !$('write').hidden && !inField) {
+    onWriteKey(event);
+  }
+});
+
+$('query').addEventListener('keydown', (event) => {
+  // An input method uses Enter to accept a word, which must not submit the query.
+  if (event.isComposing || writer.step !== 'text') return;
+  if (event.key === 'Enter' && !event.shiftKey) {
+    event.preventDefault();
+    toTagStep();
+  } else if (event.key === 'Escape' && !writer.editing) {
+    nextPrompt();
+  } else if (event.key === 'Escape') {
+    resetWriting();
+  }
+});
+
+/* ---------- Start ---------- */
+
+$('sign-in').addEventListener('submit', signIn);
+$('sign-out').addEventListener('click', signOut);
+$('tab-write').addEventListener('click', () => showView('write'));
+$('tab-judge').addEventListener('click', () => showView('judge'));
+$('next-prompt').addEventListener('click', nextPrompt);
+$('to-tags').addEventListener('click', toTagStep);
+$('save').addEventListener('click', () => saveQuery(false));
+$('save-stay').addEventListener('click', () => saveQuery(true));
+$('back').addEventListener('click', backToText);
+$('csv-import').addEventListener('click', importCsv);
+$('prev-doc').addEventListener('click', () => stepDoc(-1));
+$('next-doc').addEventListener('click', () => stepDoc(1));
+$('prev-query').addEventListener('click', previousQuery);
+$('no-answer').addEventListener('click', noAnswer);
+$('search-form').addEventListener('submit', search);
+document.querySelectorAll('.grades button').forEach((button) => {
+  button.addEventListener('click', () => grade(Number(button.dataset.grade)));
+});
+
+async function poll() {
+  await attempt(async () => {
+    const changed = await refreshState();
+    if (changed) await showView(app.view);
+    else if (app.view === 'write' && app.person && !$('write').hidden) await refreshWriting();
+  });
+}
+
+(async function start() {
+  await attempt(async () => {
+    await refreshState();
+    await showView(app.stage === 'writing' ? 'write' : 'judge');
+  });
+  setInterval(poll, POLL_MS);
+}());
+</script>
+</body>
+</html>

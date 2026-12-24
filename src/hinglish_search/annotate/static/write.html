@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Write Hinglish questions</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --paper: #fbf6ec; --ink: #2b2a26; --soft: #6d675b; --line: #e3d8c2; --card: #fffdf8;
+    --teal: #1f7a6d; --teal-ink: #ffffff; --warn: #a2400f;
+    --sun: #ffe08a; --rose: #ffcfc6; --mint: #cdf2de; --sky: #d3e8ff; --note-ink: #3a3110;
+    --shadow: 0 1px 0 rgba(0, 0, 0, .04), 0 10px 26px -14px rgba(70, 45, 10, .35);
+    --serif: "Iowan Old Style", "Palatino Linotype", Georgia, "Noto Serif Devanagari", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #1a1915; --ink: #f1ece0; --soft: #b3ab98; --line: #3b382f; --card: #25231d;
+      --teal: #5cc8a1; --teal-ink: #0f2019; --warn: #f5a177;
+      --sun: #6b5a1e; --rose: #5e302b; --mint: #1f4a3a; --sky: #23364d; --note-ink: #fbf4df;
+      --shadow: 0 10px 26px -14px rgba(0, 0, 0, .7);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #1a1915; --ink: #f1ece0; --soft: #b3ab98; --line: #3b382f; --card: #25231d;
+    --teal: #5cc8a1; --teal-ink: #0f2019; --warn: #f5a177;
+    --sun: #6b5a1e; --rose: #5e302b; --mint: #1f4a3a; --sky: #23364d; --note-ink: #fbf4df;
+    --shadow: 0 10px 26px -14px rgba(0, 0, 0, .7);
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--ink); background-color: var(--paper);
+    background-image: radial-gradient(var(--line) 1.2px, transparent 1.2px);
+    background-size: 22px 22px; font: 1rem/1.5 var(--sans);
+  }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 18px 16px 40px; }
+  h1, h2, h3 { font-family: var(--serif); line-height: 1.2; margin: 0; }
+  h1 { font-size: 1.6rem; }
+  h3 { font-size: 1.05rem; margin: 22px 0 8px; }
+  p { margin: 0; }
+  .eyebrow { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); margin-bottom: 4px; }
+  .muted { color: var(--soft); font-size: .92rem; }
+  button { font: inherit; cursor: pointer; min-height: 44px; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .who { font-size: .9rem; color: var(--soft); white-space: nowrap; }
+  .link { background: none; border: 0; color: inherit; text-decoration: underline; padding: 0 4px; min-height: auto; }
+
+  .card { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); padding: 20px; margin-top: 16px; }
+  .signin input[type="text"] { margin: 10px 0 14px; }
+  .tick { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 14px; }
+  .tick input { width: 20px; height: 20px; margin-top: 3px; flex: none; }
+
+  input[type="text"] {
+    width: 100%; font: inherit; font-size: 1.15rem; color: var(--ink); background: var(--card);
+    border: 2px solid var(--line); border-radius: 12px; padding: 13px 14px;
+  }
+  input[type="text"]:focus { border-color: var(--teal); outline: none; }
+
+  .status { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+  .pill { background: var(--teal); color: var(--teal-ink); border-radius: 999px; padding: 4px 12px; font-size: .9rem; }
+  .share { font-size: .9rem; color: var(--soft); }
+  .share.warn { color: var(--warn); font-weight: 600; }
+
+  .map { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .dot {
+    width: 16px; height: 16px; min-height: 0; padding: 0; border-radius: 50%;
+    background: transparent; border: 2px solid var(--line);
+  }
+  .dot.done { background: var(--teal); border-color: var(--teal); }
+  .dot.cur { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  .situation {
+    position: relative; background: var(--card); border-radius: 16px; box-shadow: var(--shadow);
+    padding: 26px 22px 22px; transform: rotate(-.4deg); margin-top: 10px;
+  }
+  .situation::before {
+    content: ""; position: absolute; top: -11px; left: 50%; width: 96px; height: 22px;
+    transform: translateX(-50%) rotate(2deg); background: rgba(255, 224, 138, .8); border-radius: 2px;
+  }
+  .situation.own { transform: none; border: 2px dashed var(--line); box-shadow: none; }
+  .situation.own::before { display: none; }
+  .prompt { font-size: 1.45rem; margin-top: 6px; }
+  .ideas { margin-top: 18px; }
+  .ideas ul { list-style: none; padding: 0; margin: 8px 0 8px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .idea {
+    background: var(--sun); color: var(--note-ink); padding: 10px 12px; border-radius: 4px 16px 4px 16px;
+    font-size: .95rem; max-width: 100%; transform: rotate(var(--r, 0deg));
+    box-shadow: 0 6px 12px -8px rgba(0, 0, 0, .45);
+  }
+  .idea:nth-child(3n+2) { background: var(--rose); }
+  .idea:nth-child(3n) { background: var(--mint); }
+
+  .nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 16px 0 4px; flex-wrap: wrap; }
+  .ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; }
+  .main { background: var(--teal); color: var(--teal-ink); border: 0; border-radius: 12px; padding: 11px 18px; font-weight: 600; }
+  .main:disabled { opacity: .55; cursor: default; }
+
+  .notes-wrap h3 { margin-top: 26px; }
+  .notes { display: grid; gap: 12px; }
+  .note {
+    background: var(--card); border-left: 6px solid var(--teal); border-radius: 10px; padding: 12px 14px;
+    box-shadow: var(--shadow); animation: drop .35s ease-out;
+  }
+  .note.editing { border-left-color: var(--sun); display: grid; gap: 10px; }
+  .note .text { font-size: 1.12rem; overflow-wrap: anywhere; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .chip, .auto {
+    font-size: .8rem; border-radius: 999px; padding: 3px 10px; border: 1px solid var(--line);
+    background: transparent; color: var(--soft); min-height: 30px;
+  }
+  .chip[aria-pressed="true"] { background: var(--sky); color: var(--ink); border-color: transparent; }
+  .auto { background: var(--mint); color: var(--ink); border-color: transparent; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .actions button { min-height: 36px; padding: 4px 12px; font-size: .92rem; }
+
+  .empty { text-align: center; padding: 26px 10px; color: var(--soft); }
+  .doodle {
+    display: inline-grid; place-items: center; width: 54px; height: 54px; border-radius: 50%;
+    border: 2px dashed var(--soft); font: 700 1.4rem var(--serif); color: var(--soft); margin-bottom: 8px;
+  }
+
+  .composer {
+    position: sticky; bottom: 0; margin-top: 22px; padding: 12px 0 14px;
+    background: linear-gradient(to bottom, transparent, var(--paper) 18px);
+  }
+  .composer .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+  .helper { font-size: .85rem; color: var(--soft); }
+  .error { color: var(--warn); min-height: 1.3em; margin-top: 8px; font-size: .95rem; }
+  .foot { color: var(--soft); font-size: .82rem; margin-top: 18px; text-align: center; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 92px; transform: translateX(-50%) translateY(8px);
+    background: var(--ink); color: var(--paper); padding: 9px 16px; border-radius: 999px;
+    opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; font-size: .95rem;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+
+  @keyframes drop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">Hinglish Search · writing</p>
+      <h1>Your questions</h1>
+    </div>
+    <p class="who" id="who-box" hidden><span id="who"></span> <button type="button" class="link" id="switch">not you?</button></p>
+  </header>
+
+  <section id="signin" class="card" hidden>
+    <h2>Hello. Who is writing?</h2>
+    <p class="muted" style="margin-top:6px">Pick a made-up one-word name and use it every time. Not your real name.</p>
+    <form id="signin-form">
+      <input id="pseudonym" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="for example: kesar" required>
+      <label class="tick"><input type="checkbox" id="grant">
+        <span>This is my own work. I share what I write here under CC BY 4.0, credited to this name.</span></label>
+      <button class="main" type="submit">Start writing</button>
+      <p class="error" id="sign-error"></p>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <div class="status">
+      <span class="pill" id="count"></span>
+      <span class="share" id="share"></span>
+    </div>
+
+    <nav class="map" id="map" aria-label="Situations"></nav>
+
+    <article class="situation" id="situation">
+      <p class="eyebrow" id="eyebrow"></p>
+      <h2 class="prompt" id="prompt"></h2>
+      <section class="ideas" id="ideas">
+        <p class="eyebrow">It could be something like</p>
+        <ul id="ideas-list"></ul>
+        <p class="muted">...or anything like it that really happened to you or someone you know.</p>
+      </section>
+    </article>
+
+    <div class="nav">
+      <button type="button" class="ghost" id="prev">← Previous</button>
+      <button type="button" class="link" id="own-toggle">Not one of these? Write your own need</button>
+      <button type="button" class="ghost" id="next">Next →</button>
+    </div>
+
+    <section class="notes-wrap">
+      <h3 id="notes-title">Written for this one</h3>
+      <div class="notes" id="notes"></div>
+      <div class="empty" id="empty" hidden>
+        <span class="doodle" aria-hidden="true">?</span>
+        <p>Nothing here yet. Imagine the moment, then type what you would search.</p>
+      </div>
+    </section>
+
+    <form class="composer" id="composer" autocomplete="off">
+      <input id="text" type="text" maxlength="300" aria-label="Your question" placeholder="Type the question as you would on your phone">
+      <div class="row">
+        <button type="submit" class="main" id="add">Add question</button>
+        <span class="helper">Enter adds · Esc clears · add as many as you like</span>
+      </div>
+      <p class="error" id="error" role="alert"></p>
+    </form>
+
+    <p class="foot">Each question is saved to this computer's test-set file as you add it. Nothing is uploaded anywhere.</p>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const AUTO = ['short', 'long', 'mixed_script'];
+const KEY = { person: 'hs.write.person', draft: 'hs.write.draft' };
+const MILESTONES = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500];
+const state = { person: '', topics: [], labels: {}, mine: [], progress: null, index: 0, mode: 'situation', editing: null, busy: false };
+
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key === 'class') node.className = value;
+    else if (key === 'text') node.textContent = value;
+    else if (key === 'on') for (const [name, fn] of Object.entries(value)) node.addEventListener(name, fn);
+    else if (key === 'attrs') for (const [name, val] of Object.entries(value)) node.setAttribute(name, val);
+    else node[key] = value;
+  }
+  node.append(...children.filter((child) => child !== null && child !== undefined && child !== false));
+  return node;
+}
+
+async function api(path, { method = 'GET', body } = {}) {
+  const res = await fetch(path, {
+    method,
+    headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (res.status === 204) return null;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(typeof data.detail === 'string' ? data.detail : 'Please check what you typed and try again.');
+  }
+  return data;
+}
+
+const explain = (error) => (error instanceof Error ? error.message : 'Something went wrong. Try again.');
+const setError = (message) => { $('error').textContent = message; };
+
+let toastTimer = null;
+function toast(message) {
+  const node = $('toast');
+  node.textContent = message;
+  node.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => node.classList.remove('show'), 1600);
+}
+
+async function attempt(work) {
+  try {
+    await work();
+  } catch (error) {
+    setError(explain(error));
+  }
+}
+
+const current = () => state.topics[state.index];
+const isOwn = () => state.mode === 'own';
+
+function notesHere() {
+  if (isOwn()) return state.mine.filter((query) => !query.situation);
+  const id = current()?.topic_id;
+  return state.mine.filter((query) => query.situation === id);
+}
+
+// Drafts are kept per situation in this browser only, so a reload never loses typing.
+function draftKey() {
+  return `${KEY.draft}:${isOwn() ? 'own' : current().topic_id}`;
+}
+function saveDraft() {
+  try { localStorage.setItem(draftKey(), $('text').value); } catch (_) { /* blocked storage: typing still works */ }
+}
+function loadDraft() {
+  try { return localStorage.getItem(draftKey()) || ''; } catch (_) { return ''; }
+}
+function clearDraft() {
+  try { localStorage.removeItem(draftKey()); } catch (_) { /* nothing to clear */ }
+}
+
+function renderHeader() {
+  const count = state.mine.length;
+  $('count').textContent = `${count} question${count === 1 ? '' : 's'} from you`;
+  const cap = Math.round((state.progress?.max_writer_share ?? 0.6) * 100);
+  const me = state.progress?.writers.find((row) => row.writer === state.person);
+  const share = me ? Math.round(me.share * 100) : 0;
+  $('share').textContent = `Your share of the set: ${share}%. Keep it under ${cap}%.`;
+  $('share').classList.toggle('warn', share > cap);
+  $('who').textContent = state.person;
+}
+
+function renderMap() {
+  const done = new Set(state.mine.map((query) => query.situation).filter(Boolean));
+  $('map').replaceChildren(...state.topics.map((topic, i) => el('button', {
+    type: 'button',
+    class: `dot${done.has(topic.topic_id) ? ' done' : ''}${!isOwn() && i === state.index ? ' cur' : ''}`,
+    attrs: { 'aria-label': `Situation ${i + 1}${done.has(topic.topic_id) ? ', has questions' : ''}`, title: `Situation ${i + 1}` },
+    on: { click: () => goTo(i) },
+  })));
+}
+
+function renderSituation() {
+  $('situation').classList.toggle('own', isOwn());
+  if (isOwn()) {
+    $('eyebrow').textContent = 'Your own need';
+    $('prompt').textContent = 'Write a real need that is not one of these.';
+    $('ideas').hidden = true;
+    $('notes-title').textContent = 'Your own needs';
+  } else {
+    const topic = current();
+    $('eyebrow').textContent = `Situation ${state.index + 1} of ${state.topics.length} · think of a real time like this`;
+    $('prompt').textContent = topic.prompt;
+    const hints = topic.hints || [];
+    $('ideas').hidden = hints.length === 0;
+    $('ideas-list').replaceChildren(...hints.map((hint, i) => el('li', {
+      class: 'idea', text: hint, attrs: { style: `--r:${((i % 3) - 1) * 1.2}deg` },
+    })));
+    $('notes-title').textContent = 'Written for this one';
+  }
+  $('own-toggle').textContent = isOwn() ? 'Back to the situations' : 'Not one of these? Write your own need';
+  $('prev').hidden = isOwn();
+  $('next').hidden = isOwn();
+}
+
+function editNode(query) {
+  const input = el('input', { type: 'text', value: query.text, maxLength: 300, attrs: { 'aria-label': 'Edit question' } });
+  const cancel = () => { state.editing = null; renderNotes(); };
+  const save = () => attempt(async () => {
+    const text = input.value.trim();
+    if (!text) return;
+    await api(`/api/write/queries/${query.query_id}`, {
+      method: 'PUT', body: { writer: state.person, text, tags: query.tags },
+    });
+    state.editing = null;
+    toast('Updated');
+    await refresh();
+  });
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') { event.preventDefault(); save(); }
+    if (event.key === 'Escape') cancel();
+  });
+  return el('article', { class: 'note editing' }, input,
+    el('div', { class: 'actions' },
+      el('button', { type: 'button', class: 'main', text: 'Save', on: { click: save } }),
+      el('button', { type: 'button', class: 'ghost', text: 'Cancel', on: { click: cancel } })));
+}
+
+function noteNode(query) {
+  if (state.editing === query.query_id) return editNode(query);
+  const autoBadges = AUTO.filter((tag) => query.tags.includes(tag)).map((tag) =>
+    el('span', { class: 'auto', text: state.labels[tag] || tag.replace('_', ' ') }));
+  const toggles = Object.entries(state.labels).filter(([tag]) => !AUTO.includes(tag)).map(([tag, label]) =>
+    el('button', {
+      type: 'button', class: 'chip', text: label,
+      attrs: { 'aria-pressed': String(query.tags.includes(tag)) },
+      on: { click: () => toggleTag(query, tag) },
+    }));
+  return el('article', { class: 'note' },
+    el('p', { class: 'text', text: query.text }),
+    el('div', { class: 'chips' }, ...autoBadges, ...toggles),
+    el('div', { class: 'actions' },
+      el('button', { type: 'button', class: 'ghost', text: 'Edit', on: { click: () => { state.editing = query.query_id; renderNotes(); } } }),
+      el('button', { type: 'button', class: 'ghost', text: 'Delete', on: { click: () => removeNote(query) } })));
+}
+
+function renderNotes() {
+  const notes = notesHere();
+  $('notes').replaceChildren(...notes.map(noteNode));
+  $('empty').hidden = notes.length > 0;
+}
+
+async function toggleTag(query, tag) {
+  const tags = query.tags.includes(tag) ? query.tags.filter((item) => item !== tag) : [...query.tags, tag];
+  await attempt(async () => {
+    await api(`/api/write/queries/${query.query_id}`, { method: 'PUT', body: { writer: state.person, text: query.text, tags } });
+    await refresh();
+  });
+}
+
+async function removeNote(query) {
+  if (!confirm(`Delete this question?\n\n"${query.text}"`)) return;
+  await attempt(async () => {
+    await api(`/api/write/queries/${query.query_id}?writer=${encodeURIComponent(state.person)}`, { method: 'DELETE' });
+    toast('Deleted');
+    await refresh();
+  });
+}
+
+async function addNote(event) {
+  event.preventDefault();
+  const input = $('text');
+  const text = input.value.trim();
+  if (!text || state.busy) return;
+  state.busy = true;
+  setError('');
+  const before = state.mine.length;
+  try {
+    await api('/api/write/queries', {
+      method: 'POST',
+      body: { writer: state.person, text, tags: [], topic_id: isOwn() ? null : current().topic_id },
+    });
+    input.value = '';
+    clearDraft();
+    await refresh();
+    const after = state.mine.length;
+    toast(after > before && MILESTONES.includes(after) ? `${after} questions. Lovely.` : 'Saved');
+  } catch (error) {
+    setError(explain(error));
+  } finally {
+    state.busy = false;
+    input.focus();
+  }
+}
+
+async function refresh() {
+  const [mine, progress] = await Promise.all([
+    api(`/api/write/mine?writer=${encodeURIComponent(state.person)}`),
+    api('/api/write/progress'),
+  ]);
+  state.mine = mine;
+  state.progress = progress;
+  renderAll();
+}
+
+function renderAll() {
+  if (!state.topics.length) return;
+  renderHeader();
+  renderSituation();
+  renderMap();
+  renderNotes();
+}
+
+function showCurrent() {
+  state.editing = null;
+  renderAll();
+  $('text').value = loadDraft();
+  $('text').placeholder = isOwn() ? 'Your own need, typed as you would on your phone' : 'Type the question as you would on your phone';
+  setError('');
+  $('text').focus();
+}
+
+function goTo(index) {
+  state.mode = 'situation';
+  state.index = (index + state.topics.length) % state.topics.length;
+  showCurrent();
+}
+
+function toggleOwn() {
+  state.mode = isOwn() ? 'situation' : 'own';
+  showCurrent();
+}
+
+async function enterApp() {
+  $('signin').hidden = true;
+  $('who-box').hidden = false;
+  $('app').hidden = false;
+  const setup = await api(`/api/write/setup?writer=${encodeURIComponent(state.person)}`);
+  state.topics = setup.topics;
+  state.labels = setup.tags;
+  await refresh();
+  // Open on the first situation without questions, so the walk-through goes forward.
+  const open = state.topics.findIndex((topic) => !state.mine.some((query) => query.situation === topic.topic_id));
+  state.index = open === -1 ? 0 : open;
+  showCurrent();
+}
+
+$('signin-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  $('sign-error').textContent = '';
+  try {
+    const result = await api('/api/people', {
+      method: 'POST', body: { pseudonym: $('pseudonym').value.trim(), grant: $('grant').checked },
+    });
+    state.person = result.pseudonym;
+    sessionStorage.setItem(KEY.person, state.person);
+    await enterApp();
+  } catch (error) {
+    $('sign-error').textContent = explain(error);
+  }
+});
+
+$('switch').addEventListener('click', () => {
+  sessionStorage.removeItem(KEY.person);
+  location.reload();
+});
+$('prev').addEventListener('click', () => goTo(state.index - 1));
+$('next').addEventListener('click', () => goTo(state.index + 1));
+$('own-toggle').addEventListener('click', toggleOwn);
+$('composer').addEventListener('submit', addNote);
+$('text').addEventListener('input', saveDraft);
+$('text').addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    event.target.value = '';
+    clearDraft();
+  }
+});
+document.addEventListener('keydown', (event) => {
+  if (!state.person || isOwn() || state.editing) return;
+  if (['INPUT', 'TEXTAREA', 'BUTTON'].includes(document.activeElement.tagName)) return;
+  if (event.key === 'ArrowRight') goTo(state.index + 1);
+  if (event.key === 'ArrowLeft') goTo(state.index - 1);
+});
+
+(async function start() {
+  const saved = sessionStorage.getItem(KEY.person);
+  if (saved) {
+    state.person = saved;
+    await attempt(enterApp);
+  } else {
+    $('signin').hidden = false;
+    $('pseudonym').focus();
+  }
+}());
+</script>
+</body>
+</html>
