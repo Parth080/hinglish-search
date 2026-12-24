@@ -64,3 +64,6 @@ hinglish-submission*.json
 # Local-only working notes
 /docs/experiments/0[6-9]-*.md
 /docs/experiments/1[0-6]-*.md
+
+# Private, unfinished working material
+/internal_qa/

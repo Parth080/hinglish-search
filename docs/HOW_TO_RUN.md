@@ -36,9 +36,9 @@ hs eval report --set hinglish_top --split dev
 
 API models run only if `OPENAI_API_KEY` or `GEMINI_API_KEY` is set. Cohere is never run: its terms forbid benchmarking.
 
-## V2 public benchmark workflow
+## Public benchmark workflow
 
-Skip steps 5 and 6. Run both [public evaluations](experiments/02-public.md) in this checkout to register Bharat and Hinglish Retrieval Bench queries. Use `hs gen clean --run RUN --public-benchmarks` in step 7, replacing RUN with the generation run name. This checks the expected counts, distinct IDs and test provenance for those two registries. It includes existing local human queries in the overlap filter when present. Verify dataset revisions and passage overlap separately. Use the [v2 evaluation plan](experiments/04-multidomain.md) for final scoring. Commands requiring a local human test set apply only to the optional FAQ workflow.
+See the [public evaluation report](experiments/02-public.md) for pinned datasets, evaluation commands, and overlap-check limitations.
 
 ## 5. Write the test set (person)
 

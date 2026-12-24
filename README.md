@@ -1,57 +1,74 @@
 # Hinglish Search
 
-Search English and Hindi documents with questions written in Roman Hindi or mixed Hindi and English. The project includes a retrieval evaluator, a query annotation app, an EmbeddingGemma 2 fine-tuning pipeline and a side-by-side CPU demo.
+A research project exploring semantic search for questions written in Hinglish, Romanized Hindi, Hindi and English. It fine-tunes an English–Hindi embedding model and compares it with the original model on retrieval tasks.
 
-## Try it offline after installation
+**Status:** Research prototype, complete. This project is not maintained as a production service.
 
-Use Python 3.12 and [uv](https://docs.astral.sh/uv/). Run these commands from the repository root.
+## What it does
 
-```sh
-uv sync --all-extras
+A search model converts a query and candidate documents into vectors, then ranks documents by similarity. For example, a query such as `passport renewal kaise kare` can be matched with a relevant English or Hindi passage even when the words do not match exactly. Retrieval identifies candidate passages; it does not guarantee that an answer is correct.
+
+The released model builds on EmbeddingGemma 2 and was trained on 7,504 synthetic questions about Indian public services. The repository includes data preparation, evaluation, training and a local CPU demo.
+
+## Results
+
+Higher is better. Development scores were used during the project; they are not an independent final test.
+
+| Development task | Metric | Base | Fine-tuned |
+| --- | --- | ---: | ---: |
+| Hinglish-TOP | MRR@10 | 0.814 | **0.847** |
+| Low word overlap | MRR@10 | 0.614 | **0.693** |
+| Spelling variations | MRR@10 | 0.772 | **0.826** |
+| Patle support intents | MRR@10 | 0.869 | **0.902** |
+
+The first three development tasks share source data. MRR measures how highly a relevant result is ranked; it is not the percentage of correct answers.
+
+We also evaluated frozen models on public retrieval datasets. The table shows the CPU INT8 comparison; full-precision results and confidence intervals are in the linked reports.
+
+| Public task | Metric | Base | Fine-tuned |
+| --- | --- | ---: | ---: |
+| Bharat cross-script retrieval (100 queries) | Correct first | 94/100 | 94/100 |
+| Hinglish Retrieval Bench (5,439 synthetic queries) | nDCG@10 | 0.7173 | **0.7311** |
+| Hinglish Retrieval Bench | Designated passage first | **17.98%** | 16.47% |
+
+Graded ranking improved on Hinglish Retrieval Bench, while its designated passage appeared first less often. Some questions in that dataset repeat with different designated passages, so strict first-place accuracy has limits. The small Bharat test does not establish a reliable improvement. See [public evaluation](docs/experiments/02-public.md) and [full-precision and controlled comparisons](docs/experiments/03-attribution.md).
+
+## Lessons and limitations
+
+- **Synthetic training data is narrow.** Most training questions concern Indian public services. Results do not establish performance across all topics, dialects or real user searches.
+- **Better ranking can come with trade-offs.** The model improved overall graded ranking on one public task but lost designated first-place answers. In a fictional service test, it confused service names more often even as chat-style retrieval improved.
+- **Mixed scripts are difficult.** Exact keyword matching struggles across Roman and Devanagari scripts. Fine-tuning helped some mixed-language cases, but also changed the model's script preferences.
+- **Data quality matters.** Synthetic questions, incomplete passages and translated text can contain meaning changes or unsupported claims. Automated matching cannot prove a question is answerable.
+- **Scores are not answers.** Retrieval scores do not establish factual accuracy, and the prototype is not validated for medical, legal or financial decisions.
+- **Benchmark independence has limits.** We checked normalized and near-copy overlap with the released training set, but paraphrases and pretraining exposure cannot be ruled out.
+
+## Get started
+
+Install Python 3.12 and [uv](https://docs.astral.sh/uv/). From the repository root:
+
+```bash
+uv sync
 uv run hs eval run --model bm25-char --set tests/fixtures/eval/tiny
 ```
 
-The example ranks a small set of documents and writes `results/tiny/bm25-char.json`. It requires no API key or model download. Run `make test` for the test suite.
+This small offline fixture exercises the evaluator without a model download. To fetch the development datasets and compare baselines:
 
-## Evaluate a retrieval model
-
-```sh
+```bash
+uv sync --extra ml --extra vision-deps
 uv run hs proxy fetch
 uv run hs eval run --model bm25-char --model embeddinggemma-2 --set hinglish_top --split dev
 uv run hs eval report --set hinglish_top --split dev
 ```
 
-This downloads external data and model weights. Check [model settings](configs/models.yaml) for prompts, revisions and supported retrievers.
+The second workflow downloads external datasets and model weights. See [how to run](docs/HOW_TO_RUN.md), [model configuration](configs/models.yaml), and the [demo guide](demo/README.md) for prerequisites and commands. Public benchmark reproduction commands and pinned dataset revisions are in the [evaluation report](docs/experiments/02-public.md).
 
-## Current results
+## Model and project files
 
-The first experiment fine-tuned Google EmbeddingGemma 2 on 7,504 synthetic questions about Indian public services. The figures below are development MRR@10. Higher scores mean the correct result tends to appear earlier.
+- **Model weights and supporting artifacts:** [Hugging Face model repository](https://huggingface.co/Parth0124/hinglish-model) (private until its owner publishes it).
+- **Implementation:** [`src/hinglish_search`](src/hinglish_search); tests are in [`tests`](tests).
+- **Method:** [architecture](docs/ARCHITECTURE.md) and [training decisions](docs/DECISIONS.md).
+- **Evaluation:** [baseline analysis](docs/experiments/01-baselines.md), [public datasets](docs/experiments/02-public.md), and [controlled tests](docs/experiments/03-attribution.md).
 
-| Development task | Base | Fine-tuned v1 |
-| --- | ---: | ---: |
-| Hinglish-TOP | 0.814 | 0.847 |
-| Low word overlap | 0.614 | 0.693 |
-| Spelling variations | 0.772 | 0.826 |
-| Patle support intents | 0.869 | 0.902 |
+## License
 
-The first three rows share source data. These tasks measure matching against English commands or support intents. V2 uses public benchmarks across domains. Local FAQ collection is paused. On two external tasks using INT8, v1 tied the base on Hindi passage top-1 accuracy and improved graded retrieval on a mixed-language corpus, with a drop in designated first answers. See the [public benchmark analysis](docs/experiments/02-public.md).
-
-The [full-precision comparison](docs/experiments/03-attribution.md) also tests 3,000 fictional questions. V1 improved chat shorthand retrieval and confused service names more often.
-
-See the [CPU comparison and error analysis](docs/experiments/01-baselines.md) for quantized results, confidence intervals and reproduction commands.
-
-See the [multi-domain comparison and v2 evaluation plan](docs/experiments/04-multidomain.md) for Granite and keyword baselines, domain results and proposed v2 targets.
-
-[V2 data preparation](docs/experiments/05-pilot.md) covers the reserved public splits and a small synthetic training sample for testing service and policy mix-ups.
-
-## Project guide
-
-- [Run the pipeline](docs/HOW_TO_RUN.md)
-- [Architecture and data flow](docs/ARCHITECTURE.md)
-- [Training and evaluation decisions](docs/DECISIONS.md)
-- [Collect and judge queries](docs/TEST_SET_GUIDE.md)
-- [Build the Gradio demo](demo/README.md)
-
-The repository includes source code and small test fixtures. Full datasets, annotations, generated indexes and model weights stay outside Git. The demo requires local model exports and a corpus.
-
-Project code is licensed under [Apache 2.0](LICENSE). External data and model weights retain their respective terms.
+Project code is licensed under [Apache 2.0](LICENSE). The base model, external datasets and other third-party assets have their own terms; review those terms separately before use or redistribution.

@@ -1,6 +1,6 @@
 # Experiment 04 · Expanding the benchmark
 
-14 December 2026 · We compared a second embedding model and keyword search on the [fictional benchmark](03-attribution.md). V2 uses public benchmarks. The local human collection is paused.
+14 December 2026 · We compared a second embedding model and keyword search on the [fictional benchmark](03-attribution.md). The human collection was not completed.
 
 ## Results on fictional services
 
@@ -37,7 +37,7 @@ HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false OMP_NUM_THREADS=1 OPENBLAS_NUM_THR
 
 ## Optional human collection (paused)
 
-This optional protocol is outside the v2 roadmap. The existing FAQ collection stays separate. Its corpus has 1,961 documents, including 1,293 about tax and 597 about public schemes. A wider test needs its own searchable documents. Collect questions independently of the documents, then use a fixed corpus with permission to use each source. Never write answers to fit the test questions.
+This optional protocol was not executed. The existing FAQ collection stays separate. Its corpus has 1,961 documents, including 1,293 about tax and 597 about public schemes. A wider test needs its own searchable documents. Collect questions independently of the documents, then use a fixed corpus with permission to use each source. Never write answers to fit the test questions.
 
 1. **Recruit writers.** Aim for 500 distinct needs across finance, healthcare services, education, travel, shopping, entertainment, technology, government services, support and everyday life. Target 50 per domain with at least three writers per domain. A starting plan is ten people contributing up to five per topic. Allow skips and recruit more people if needed. Never pad a shortfall with generated text.
 2. **Collect privately.** Give each writer the standalone [offline sheet](../../experiments/multidomain/write.html) and the [writer rules](../TEST_SET_GUIDE.md). Give them no example questions or access to training material. Use one pseudonym per person. Keep submissions in the ignored data directory. A checked declaration records consent and authorship claims. Verify the people independently. Review for private details before importing. Automated filters cannot catch all identifying information.
@@ -49,11 +49,3 @@ This optional protocol is outside the v2 roadmap. The existing FAQ collection st
 uv run python -m experiments.multidomain.collect
 uv run python -m experiments.multidomain.collect data/inbox/hinglish-submission.json
 ```
-
-## Proposed v2 decision criteria
-
-These engineering targets were chosen after inspecting v1 and before training v2. They are separate from the project's publication checks.
-
-- **Development controls.** Reach at least 93.4% on chat, 95.0% on clean Hinglish, 85.6% on Roman Hindi and 95.4% on transpositions in the fictional FP32 test. Keep English and Hindi within one percentage point of the stronger checkpoint. Reduce wrong-service chat results to nine or fewer per 500. Review every domain that loses more than two points against the base.
-- **External checks.** Match or exceed .7311 nDCG@10 and 17.58% designated first on the FP32 Hinglish benchmark. Keep Bharat at 93 correct out of 100 or better. These are development references because we have seen these tasks.
-- **Final public evaluation.** Before tuning, reserve a fresh public retrieval task or untouched official test split with documented relevance labels. Check usage terms and training overlap. Include domains beyond government and support, starting with product search. Use separate development queries for checkpoint selection. Compare one selected checkpoint with base and v1 on identical inputs. Target +.02 absolute nDCG@10 over each on graded retrieval, with paired 95% intervals above zero. Report official task metrics and domain breakdowns where labels allow. Keep synthetic, translated and human-authored results separate. Limit claims to the tasks actually tested.

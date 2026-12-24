@@ -1,6 +1,0 @@
-{
-  "status": "experimental_smoke_only",
-  "queries": 6,
-  "top1": 6,
-  "mrr_at_10": 1.0
-}

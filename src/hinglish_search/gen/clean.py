@@ -95,7 +95,7 @@ def load_protected_texts(
         "proxy": _query_texts(sorted(Path(proxy_dir).rglob(QUERIES_NAME))),
     }
     if public_benchmarks:
-        # Require both full v2 evaluation sets. Synthetic probes cannot replace either.
+        # Require both complete public evaluation sets. Synthetic probes cannot replace either.
         for name, size in (("bharat", 100), ("hinglish", 5439)):
             folder = Path(proxy_dir) / "external" / name
             for path in folder.glob("*/queries.jsonl"):

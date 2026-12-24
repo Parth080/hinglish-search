@@ -52,7 +52,7 @@ def test_a_record_holds_the_config_the_hashes_and_the_metrics(data_files):
 
 def test_the_hashes_follow_the_data_not_the_filename(data_files):
     before = record(data_files)
-    data_files[1].write_text("docs v2\n", encoding="utf-8")
+    data_files[1].write_text("docs revised\n", encoding="utf-8")
     after = record(data_files)
     assert after["corpus_sha256"] != before["corpus_sha256"]
     assert after["train_rows_sha256"] == before["train_rows_sha256"]
